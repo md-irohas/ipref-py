@@ -19,8 +19,9 @@ __pycache__/
 .ruff_cache/
 
 # virtualenv
+# NOTE: .venv*/ also covers .venv-container/, the devcontainer's own environment.
 .env/
-.venv/
+.venv*/
 env/
 env-dev/
 venv/

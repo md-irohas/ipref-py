@@ -40,10 +40,20 @@ ipref-web = "ipref.web:run_dev"
 
 [tool.ruff]
 line-length = 127
+# NOTE: `.venv` is already in ruff's default exclude list, but `.venv-container`
+# (the devcontainer's own environment, see .devcontainer/devcontainer.json) is
+# not. Without this it would be skipped only because .gitignore happens to cover
+# it, which breaks under --no-respect-gitignore. Listed explicitly instead.
+extend-exclude = [".venv", ".venv-container"]
 
 [tool.ruff.lint]
 # E/W: pycodestyle, F: Pyflakes, I: isort, UP: pyupgrade, B: flake8-bugbear
 select = ["E", "W", "F", "I", "UP", "B"]
+
+# NOTE: ty's `exclude` is additive - it is applied on top of ty's own defaults
+# rather than replacing them, so listing these does not lose `dist/` etc.
+[tool.ty.src]
+exclude = [".venv", ".venv-container"]
 
 [tool.pytest.ini_options]
 addopts = [
