@@ -9,10 +9,24 @@ from . import __version__
 from .config import Config
 from .data.dns import dns_reverse_lookups, get_nameservers, set_nameservers
 from .data.geoip import GeoIPDB
-from .util import get_dot_item, ip_address_types, is_in, is_ip_address, split_data
+from .util import get_dot_item, ip_address_types, is_in, split_data
 
 INPUT_TYPES = {"ip", "file"}
 OUTPUT_FORMATS = {"json", "jsonl", "csv", "tsv"}
+
+# Names of MaxMind's GeoIP databases. Each name is used as a config key
+# (geoip.dbs.<name>), a `Result.geoip` attribute, and a `geoip2.database.Reader`
+# method name, so adding a database here is enough to support it.
+GEOIP_DB_NAMES = (
+    "city",
+    "country",
+    "anonymous_ip",
+    "asn",
+    "connection_type",
+    "domain",
+    "enterprise",
+    "isp",
+)
 
 log = logging.getLogger(__name__)
 geoip_db = GeoIPDB.instance()
@@ -27,15 +41,12 @@ def is_valid_output_format(s):
 
 
 def _get_geoip_raw_data(record):
-    if record:
-        # geoip2 v5 renamed the `raw` attribute to `to_dict()`.
-        return record.to_dict()
-    else:
-        return None
+    # geoip2 v5 renamed the `raw` attribute to `to_dict()`.
+    return record.to_dict() if record else None
 
 
 def escape_csv_column(col, escape_comma=False):
-    if isinstance(col, set) or isinstance(col, list):
+    if isinstance(col, (set, list)):
         col = " ".join(col)
 
     if escape_comma:
@@ -51,9 +62,7 @@ class ResultJSONEncoder(json.JSONEncoder):
             return o.to_dict()
         if isinstance(o, set):
             return list(o)
-        if isinstance(o, ipaddress.IPv4Address):
-            return str(o)
-        if isinstance(o, ipaddress.IPv6Address):
+        if isinstance(o, (ipaddress.IPv4Address, ipaddress.IPv6Address)):
             return str(o)
         # NOTE: This will raise TypeError.
         return json.JSONEncoder.default(self, o)
@@ -75,15 +84,7 @@ class Result:
         self.dns.reverse_name = None
 
         # GeoIP
-        self.geoip = SimpleNamespace()
-        self.geoip.city = None
-        self.geoip.country = None
-        self.geoip.anonymous_ip = None
-        self.geoip.asn = None
-        self.geoip.connection_type = None
-        self.geoip.domain = None
-        self.geoip.enterprise = None
-        self.geoip.isp = None
+        self.geoip = SimpleNamespace(**{dbname: None for dbname in GEOIP_DB_NAMES})
 
     @property
     def ip(self):
@@ -106,16 +107,7 @@ class Result:
             "dns": {
                 "reverse_name": self.dns.reverse_name,
             },
-            "geoip": {
-                "city": _get_geoip_raw_data(self.geoip.city),
-                "country": _get_geoip_raw_data(self.geoip.country),
-                "anonymous_ip": _get_geoip_raw_data(self.geoip.anonymous_ip),
-                "asn": _get_geoip_raw_data(self.geoip.asn),
-                "connection_type": _get_geoip_raw_data(self.geoip.connection_type),
-                "domain": _get_geoip_raw_data(self.geoip.domain),
-                "enterprise": _get_geoip_raw_data(self.geoip.enterprise),
-                "isp": _get_geoip_raw_data(self.geoip.isp),
-            },
+            "geoip": {dbname: _get_geoip_raw_data(getattr(self.geoip, dbname)) for dbname in GEOIP_DB_NAMES},
         }
 
 
@@ -142,9 +134,7 @@ class Runner:
             log.info("Skip reverse name lookup (skip_dns_lookup_reverse_name=True)")
             return False
 
-        ips = [str(result.ip) for result in results]
-        ips = filter(is_ip_address, ips)
-        uniq_ips = set(ips)
+        uniq_ips = {str(result.ip) for result in results if result.ip}
 
         hostnames = dns_reverse_lookups(
             uniq_ips,
@@ -165,14 +155,8 @@ class Runner:
     def _lookup_geoip_dbs(self, results):
         for res in results:
             if res.ip:
-                res.geoip.city = _lookup_geoip_db("city", res.ip)
-                res.geoip.country = _lookup_geoip_db("country", res.ip)
-                res.geoip.anonymous_ip = _lookup_geoip_db("anonymous_ip", res.ip)
-                res.geoip.asn = _lookup_geoip_db("asn", res.ip)
-                res.geoip.connection_type = _lookup_geoip_db("connection_type", res.ip)
-                res.geoip.domain = _lookup_geoip_db("domain", res.ip)
-                res.geoip.enterprise = _lookup_geoip_db("enterprise", res.ip)
-                res.geoip.isp = _lookup_geoip_db("isp", res.ip)
+                for dbname in GEOIP_DB_NAMES:
+                    setattr(res.geoip, dbname, _lookup_geoip_db(dbname, res.ip))
 
         return True
 
@@ -228,17 +212,12 @@ class Runner:
             self.dump_as_json(results, fp=fp)
         elif output_format == "jsonl":
             self.dump_as_json_lines(results, fp=fp)
-        elif output_format == "csv" or output_format == "tsv":
-            if output_format == "csv":
-                delimiter = ","
-            else:
-                delimiter = "\t"
-
+        elif output_format in ("csv", "tsv"):
             self.dump_as_csv(
                 results,
                 fp=fp,
                 columns=csv_columns,
-                delimiter=delimiter,
+                delimiter="," if output_format == "csv" else "\t",
                 include_header=csv_include_header,
                 escape_comma=csv_escape_comma,
             )

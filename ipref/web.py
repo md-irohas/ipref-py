@@ -76,7 +76,7 @@ def get_header_name(s):
 def escape_column(s):
     if s is None:
         return "-"
-    if isinstance(s, set) or isinstance(s, list):
+    if isinstance(s, (set, list)):
         return " ".join(s)
     return s
 
@@ -203,8 +203,8 @@ def apiv1_search():
     data = apiv1_data_in_request()
     output_format = request.args.get("format", "csv")
     skip_dns_lookup_reverse_name = not is_in("dns.reverse_name", columns)
-    csv_include_header = False if int(request.args.get("csv_noheader", 0)) else True
-    csv_escape_comma = True if int(request.args.get("csv_nocomma", 0)) else False
+    csv_include_header = not int(request.args.get("csv_noheader", 0))
+    csv_escape_comma = bool(int(request.args.get("csv_nocomma", 0)))
 
     if output_format == "csv":
         return apiv1_render_as_csv(
