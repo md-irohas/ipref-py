@@ -303,6 +303,27 @@ def test_apiv1_search_noheader(client):
         assert resp.get_data(as_text=True) == "192.0.2.0,private\n192.0.2.1,private\n"
 
 
+@pytest.mark.parametrize(
+    "query",
+    (
+        "csv_noheader=abc",
+        "csv_nocomma=abc",
+        # An empty value is easy to send by accident for a flag-like parameter.
+        "csv_noheader=",
+        "csv_nocomma=",
+        "csv_noheader=1.5",
+    ),
+)
+def test_apiv1_search_invalid_csv_flag(client, query):
+    path = Path("tests/data/ip-list.txt")
+    with path.open("rb") as f:
+        resp = client.post(
+            f"/api/v1/search?{query}",
+            data={"data": f, "columns": "meta.raw_input,meta.ip_address_types"},
+        )
+        assert resp.status_code == 400
+
+
 def test_apiv1_search_invalid_output_format(client):
     path = Path("tests/data/ip-list.txt")
     with path.open("rb") as f:

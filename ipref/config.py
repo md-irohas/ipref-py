@@ -1,3 +1,4 @@
+import copy
 import logging
 import os
 
@@ -65,7 +66,10 @@ class Config(dict):
     def __init__(self):
         super().__init__()
         self._is_loaded = False
-        self.update(**DEFAULT_CONFIG)
+        # NOTE: deepcopy, because a plain update() would leave every instance
+        # sharing DEFAULT_CONFIG's nested dicts, so writing to one config would
+        # alter the defaults for the whole process.
+        self.update(copy.deepcopy(DEFAULT_CONFIG))
 
     def _check_and_abort(self, data):
         version = data.get("version", 1)
@@ -91,6 +95,9 @@ class Config(dict):
         with open(filename) as f:
             data = yaml.safe_load(f)
             self._check_and_abort(data)
+            # NOTE: A later file replaces whole top-level sections rather than
+            # merging into them, so every config file has to be complete.
+            # Merging is planned for v0.4 (issue #21).
             self.update(**data)
 
         self._is_loaded = True

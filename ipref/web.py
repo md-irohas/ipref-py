@@ -203,8 +203,13 @@ def apiv1_search():
     data = apiv1_data_in_request()
     output_format = request.args.get("format", "csv")
     skip_dns_lookup_reverse_name = not is_in("dns.reverse_name", columns)
-    csv_include_header = not int(request.args.get("csv_noheader", 0))
-    csv_escape_comma = bool(int(request.args.get("csv_nocomma", 0)))
+    try:
+        csv_include_header = not int(request.args.get("csv_noheader", 0))
+        csv_escape_comma = bool(int(request.args.get("csv_nocomma", 0)))
+    except ValueError:
+        # A malformed flag is a client error, not a server one. Note that
+        # `?csv_nocomma=` (an empty value) reaches here too.
+        abort(400)
 
     if output_format == "csv":
         return apiv1_render_as_csv(
