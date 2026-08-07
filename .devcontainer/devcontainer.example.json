@@ -51,9 +51,20 @@
 	},
 
 	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+	// NOTE: this must stay in sync with SERVE_PORT in the Makefile. It is deliberately not
+	// Flask's default 5000: on macOS the AirPlay Receiver holds *:5000 on both IPv4 and IPv6.
+	// VS Code can still bind 127.0.0.1:5000 alongside it, so the usual fallback to a free
+	// local port never triggers, yet "localhost" resolves to ::1 first and the browser talks
+	// to AirPlay (403) instead of the container.
 	"forwardPorts": [
-		5000	// ipref-web (Flask)
+		5001	// ipref-web (Flask)
 	],
+	"portsAttributes": {
+		"5001": {
+			"label": "ipref-web",
+			"onAutoForward": "notify"
+		}
+	},
 
 	// Use 'onCreateCommand' to run commands first after the container is created.
 	// Use 'postCreateCommand' to run commands after the container is created.

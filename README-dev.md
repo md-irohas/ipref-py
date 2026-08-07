@@ -165,7 +165,15 @@ command:
 $ make serve
 ```
 
-The server listens on http://localhost:5000/ by default.
+The server listens on http://localhost:5001/ by default. Override the port with
+`make serve SERVE_PORT=8080` if 5001 is taken.
+
+Port 5000 is avoided on purpose: on macOS the AirPlay Receiver occupies it and
+answers requests to `localhost:5000` with a 403, which looks like the server
+never started. Inside the DevContainer the port is reached through the
+`forwardPorts` entry in `.devcontainer/devcontainer.json`, so keep the two in
+sync when changing it.
+
 Do NOT use this server in production (see README.md for production
 deployment with gunicorn).
 

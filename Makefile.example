@@ -62,9 +62,17 @@ show-usage:
 # run Flask development server for the web interface.
 # set the IPREF_CONF environment variable to your configuration file if
 # necessary. do NOT use this server in production.
+#
+# NOTE: not Flask's default port 5000. On macOS the AirPlay Receiver listens on
+# *:5000 (IPv4 and IPv6). A forwarder can still bind 127.0.0.1:5000 next to it,
+# so nothing reports a conflict, but "localhost" resolves to ::1 first and the
+# browser reaches AirPlay instead, which answers 403. Any free port avoids this;
+# with 5001 an unused ::1 is refused and the client falls back to IPv4.
+SERVE_PORT ?= 5001
+
 .PHONY: serve
 serve:
-	uv run ipref-web run --debug
+	uv run ipref-web run --debug --port $(SERVE_PORT)
 
 
 # make requirements.txt and requirements-dev.txt.
