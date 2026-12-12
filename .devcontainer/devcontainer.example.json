@@ -1,63 +1,42 @@
-// NOTE for Colima users:
-// Colima's default DNS path uses Lima's user-v2 (gvisor-tap-vsock) DNS proxy.
-// At the time of writing (2026-07-20), it does not correctly forward PTR (reverse DNS) queries
-// and returns an empty NOERROR response instead of forwarding the request to the
-// configured upstream resolver.
+// DevContainer configuration for ipref-py (minimal setup for development).
 //
-// As a result, reverse DNS lookups (e.g. net.LookupAddr) may fail inside a
-// devcontainer running on Colima, even though they succeed on the host or when
-// using a public DNS server directly (e.g. 8.8.8.8).
-//
-// This test may therefore fail on Colima's default configuration. It is an
-// environment limitation rather than an application bug.
-//
-// See: https://github.com/containers/gvisor-tap-vsock/issues/612
-// 
-// Workaround:
-// Configure Colima to use public DNS servers directly by adding the following
-// to ~/.colima/default/colima.yaml, then restart Colima.
-//
-//   network:
-//     dns: [8.8.8.8, 8.8.4.4]
-//
+// Setup:
+//   $ cp -v .devcontainer/devcontainer.example.json .devcontainer/devcontainer.json
 
-// For format details, see https://aka.ms/devcontainer.json. For config options, see the
-// README at: https://github.com/devcontainers/templates/tree/main/src/python
+// Format details: https://aka.ms/devcontainer.json
 {
 	"name": "ipref-py",
 
-	// Container image.
 	"image": "mcr.microsoft.com/devcontainers/python:3-3.12-trixie",
 
-	// Features to add to the dev container. More info: https://containers.dev/features.
-	// "features": {},
+	// Features: https://containers.dev/features
+	"features": {
+		// zsh, git, curl, wget, lsof, etc.
+		"ghcr.io/devcontainers/features/common-utils:2": {
+			"configureZshAsDefaultShell": true
+		}
+	},
 
-	// Environment variables.
-	//
-	// NOTE: The workspace is bind-mounted, so the container and the host would
-	// otherwise share a single .venv/. A venv built here symlinks the container's
-	// interpreter, which does not exist on the host (and vice versa), so each side
-	// keeps silently rebuilding it. Give the container its own .venv-container/ and
-	// leave the conventional .venv/ to the host. VIRTUAL_ENV must match
-	// UV_PROJECT_ENVIRONMENT, or uv warns and ignores it on every invocation.
-	// These live in containerEnv rather than remoteEnv so they also apply to
-	// lifecycle commands (postCreateCommand) and to plain `docker exec` shells.
 	"containerEnv": {
+		"LANG": "C.UTF-8",
+		"LC_ALL": "C.UTF-8",
+
+		// uv and virtualenv (see README-dev.md for why the container has its own venv):
+		// VIRTUAL_ENV is unused by uv, but keep it in sync with PATH for bare python/pytest/pip.
 		"UV_PROJECT_ENVIRONMENT": "${containerWorkspaceFolder}/.venv-container",
-		"VIRTUAL_ENV": "${containerWorkspaceFolder}/.venv-container"
+		"VIRTUAL_ENV": "${containerWorkspaceFolder}/.venv-container",
+
+		// The uv cache and the bind-mounted workspace are on different filesystems, so uv
+		// cannot hardlink into .venv-container. Declaring copy skips the failed probe and its warning.
+		"UV_LINK_MODE": "copy"
 	},
 	"remoteEnv": {
-		"PATH": "/home/vscode/.local/bin/:${containerEnv:PATH}"
+		"PATH": "${containerWorkspaceFolder}/.venv-container/bin:/home/vscode/.local/bin/:${containerEnv:PATH}"
 	},
 
-	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	// NOTE: this must stay in sync with SERVE_PORT in the Makefile. It is deliberately not
-	// Flask's default 5000: on macOS the AirPlay Receiver holds *:5000 on both IPv4 and IPv6.
-	// VS Code can still bind 127.0.0.1:5000 alongside it, so the usual fallback to a free
-	// local port never triggers, yet "localhost" resolves to ::1 first and the browser talks
-	// to AirPlay (403) instead of the container.
+	// NOTE: keep it in sync with SERVE_PORT in the Makefile (see README-dev.md).
 	"forwardPorts": [
-		5001	// ipref-web (Flask)
+		5001
 	],
 	"portsAttributes": {
 		"5001": {
@@ -66,28 +45,37 @@
 		}
 	},
 
-	// Use 'onCreateCommand' to run commands first after the container is created.
-	// Use 'postCreateCommand' to run commands after the container is created.
-	"onCreateCommand": "pip install --user uv",
-	"postCreateCommand": "uv sync --all-extras --dev",
+	// Commands to run when the container is created
+	// - onCreateCommand => environment setup that does not depend on the repository contents
+	// - updateContentCommand => setup that runs after onCreateCommand, and again when the source is updated
+	// - postCreateCommand => setup that depends on the repository contents or is user/project-specific
+	"onCreateCommand": {
+		// Package installation
+		"install-apt-packages": "sudo apt update && sudo apt install -y netcat-openbsd"
+	},
+	"updateContentCommand": {
+		// Python tools installation
+		"install-uv": "pip install --user uv"
+	},
+	"postCreateCommand": {
+		// Python packages installation (--all-extras is for the "web" extra)
+		"install-python-packages": "uv sync --all-extras --all-groups"
+	},
 
-	// Configure tool-specific properties.
 	"customizations": {
 		"vscode": {
 			"extensions": [
+				// Python
 				"ms-python.python",
 				"charliermarsh.ruff",
 				"astral-sh.ty"
 			],
 			"settings": {
 				"python.defaultInterpreterPath": "${workspaceFolder}/.venv-container/bin/python",
-				"python.experiments.enabled": false,	// Disable python experimental features to avoid unexpected behavior.
+				"python.experiments.enabled": false,	// avoid unexpected behavior
 				"python.testing.pytestEnabled": true,
 				"python.testing.pytestPath": "${workspaceFolder}/.venv-container/bin/pytest"
 			}
 		}
 	}
-
-	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-	// "remoteUser": "root"
 }

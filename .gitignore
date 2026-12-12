@@ -39,6 +39,7 @@ coverage.xml
 # temporal files
 /Makefile
 /.devcontainer/devcontainer.json
+/.devcontainer/devcontainer-lock.json
 
 # ipref-specific
 /instance/
