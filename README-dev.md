@@ -92,7 +92,13 @@ Run "Dev Containers: Rebuild and Reopen in Container" from the command
 palette of VSCode.
 
 The libraries for development are installed automatically
-(`uv sync --all-extras --dev`).
+(`uv sync --all-extras --all-groups`).
+
+The container installs the packages into `.venv-container/` instead of the
+conventional `.venv/`. The workspace is bind-mounted, so both would otherwise
+share one directory, and a virtual environment symlinks the interpreter it was
+created with: the container's interpreter does not exist on the host and vice
+versa, so each side keeps rebuilding the environment of the other.
 
 
 ## Tasks
