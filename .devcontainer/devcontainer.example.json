@@ -9,6 +9,11 @@
 
 	"image": "mcr.microsoft.com/devcontainers/python:3-3.12-trixie",
 
+	// The default mount target follows the local folder name; pin it so the path in the
+	// container does not depend on the name of the clone.
+	"workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/ipref-py,type=bind",
+	"workspaceFolder": "/workspaces/ipref-py",
+
 	// Features: https://containers.dev/features
 	"features": {
 		// zsh, git, curl, wget, lsof, etc.
