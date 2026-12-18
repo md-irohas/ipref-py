@@ -157,7 +157,7 @@ To run them manually, use the following command:
 $ make test
 ```
 
-Some tests use MaxMind's test databases in `tests/data/`.
+Some tests use MaxMind's test databases in `tests/maxmind/`.
 
 
 ### Development server (web interface)

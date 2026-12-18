@@ -39,7 +39,7 @@ def test_is_valid_output_format():
 
 def test__get_geoip_raw_data():
     db = GeoIPDB()
-    db.setup_dbs(city="tests/data/GeoIP2-City-Test.mmdb")
+    db.setup_dbs(city="tests/maxmind/GeoIP2-City-Test.mmdb")
 
     assert _get_geoip_raw_data(db.lookup("city", "2001:218::")) is not None
     assert _get_geoip_raw_data(db.lookup("city", "192.0.2.0")) is None

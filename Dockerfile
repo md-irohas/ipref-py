@@ -6,7 +6,7 @@
 #   This image runs the ipref web interface with gunicorn.
 #
 #   For a quick trial, it bundles MaxMind's sample test databases (from
-#   tests/data/) and a demo config (ipref/config.yaml.orig) so it works out of
+#   tests/maxmind/) and a demo config (ipref/config.yaml.orig) so it works out of
 #   the box:
 #
 #     docker build -t ipref .
@@ -47,9 +47,9 @@ RUN wheel="$(ls /tmp/*.whl)" && \
 
 # Bundle MaxMind's sample test databases and a demo config so the image works
 # out of the box. The demo config uses paths relative to this workdir
-# (tests/data/...), so gunicorn must run from here. Demo data only.
+# (tests/maxmind/...), so gunicorn must run from here. Demo data only.
 WORKDIR /app
-COPY tests/data/*.mmdb /app/tests/data/
+COPY tests/maxmind/ /app/tests/maxmind/
 COPY ipref/config.yaml.orig /app/config.yaml
 
 USER ipref
