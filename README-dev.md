@@ -193,7 +193,9 @@ Tests and packaging are automated with GitHub Actions.
 
 The test workflow is [.github/workflows/test.yml](.github/workflows/test.yml).
 
-It runs on pushes and pull requests, and also periodically.
+CI tests Python 3.9 through 3.14 on pushes and pull requests to `main`,
+`develop`, and `release/v*`. It also runs weekly and can be started manually
+from the Actions tab.
 The following tasks are executed:
 
 - `ruff`: formatter
@@ -235,18 +237,20 @@ metadata.
 
 The packaging workflow is [.github/workflows/release.yml](.github/workflows/release.yml).
 
-When a pull request is merged (strictly speaking, closed) into the `main`
-branch or a `release/v*` branch, the following tasks are executed:
+Use **Squash and merge** for contributions to `develop`. For a release,
+open a PR from `develop` to `main` or a `release/v*` branch and select
+**Create a merge commit**.
 
-- Version check:
-    - If the version is an rc, the workflow stops there.
-    - If the version is already tagged, the workflow stops there (it continues
-      only for new versions).
-- Tagging: The version is added as a git tag.
-- Build: The package is built with `uv build`.
-- Release: The package is registered to GitHub Releases with GoReleaser.
-- Publish: The same built packages are published to PyPI using Trusted
-  Publishing.
+Every push to these branches triggers the workflow, including direct pushes
+and PR merges. You can also run it manually on the same branches.
 
-The workflow can also be run manually on the `main` branch or a `release/v*`
-branch.
+1. Fail if the version is not in the `X.Y.Z` format, and skip versions that
+   already have a GitHub release.
+2. Build the wheel and source distribution with `uv build`.
+3. Create and push an annotated tag if the version is not already tagged.
+4. Attach the built files to a GitHub release with GoReleaser.
+5. Publish the same files to PyPI using Trusted Publishing.
+
+If only PyPI publishing fails, check which files reached PyPI and re-run
+the failed job from the original run. A fresh run skips the existing GitHub
+release.

@@ -60,11 +60,10 @@ $ uv version --bump patch
 After the merge, the Build and Release workflow (release.yml) runs the
 following steps:
 
-1. Check the version (`uv version --short`). If it is already released, the
-   workflow stops there.
-1. If the version is not tagged yet, create a tag (`git tag vX.Y.Z`) and push
-   it to the repository.
+1. Check the version (`uv version --short`). Fail if it is not in the
+   `X.Y.Z` format, and skip versions already released on GitHub.
 1. Build the packages with `uv build`.
+1. Create and push an annotated tag if the version is not already tagged.
 1. GoReleaser creates a GitHub release with the built packages.
 1. The same packages are published to PyPI via Trusted Publishing.
 -->
