@@ -9,16 +9,9 @@ For the development environment and coding conventions, see
 
 ## Bug reports and feature requests
 
-Bug reports and feature requests are accepted via GitHub Issues.
-
-When you create an issue, choose the issue template (bug report, feature
-request, document update, etc.) which fits your purpose.
-
-When you report a bug, include the following information:
-
-- Steps to reproduce
-- Expected behavior and actual behavior
-- Environment (OS, Python version, etc.)
+Bug reports and feature requests are accepted via GitHub Issues. Choose the
+issue template (bug report or feature request) which fits your purpose, and
+fill in what you can.
 
 
 ## Pull requests
@@ -31,4 +24,6 @@ Create pull requests with the following policy:
 - Make sure that the CI (formatter / linter / type checker / tests) passes.
     - See [README-dev.md](README-dev.md) for how to run them locally.
 
-Pull requests are merged with **Squash and merge** after the CI passes.
+Maintainers use **Squash and merge** for contributions to `develop` after
+CI passes. For release PRs from `develop` to `main` or a `release/v*` branch,
+maintainers use **Create a merge commit** to preserve the commit history.
