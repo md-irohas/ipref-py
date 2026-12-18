@@ -25,7 +25,6 @@ def dns_reverse_lookups(ips, timeout=5, num_workers=100):
         lookups = [dns_reverse_lookup_async(ip, sem) for ip in ips_]
         return await asyncio.gather(*lookups, return_exceptions=True)
 
-    # NOTE: after Python3.7
     lookup_results = asyncio.run(dns_reverse_lookups_async(ips))
 
     hostnames = {}

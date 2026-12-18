@@ -10,9 +10,9 @@ WorkingDirectory=/opt/ipref
 ExecStart=/opt/ipref/env/bin/gunicorn --env "IPREF_CONF=/opt/ipref/config.yaml" --bind "0.0.0.0:8000" "ipref.web:create_app()"
 ExecReload=/bin/kill -HUP $MAINPID
 
-# NOTE: nobody/nogrop are not good for security reasons. Add a new user/group and use them.
+# NOTE: nobody/nogroup are not good for security reasons. Add a new user/group and use them.
 User=nobody
 Group=nogroup
 
 [Install]
-WantedBy=multi-user.targe
+WantedBy=multi-user.target
