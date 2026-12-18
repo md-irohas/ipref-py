@@ -22,15 +22,19 @@ vX.Y.Z
 
 **Checklist**
 
-- [ ] GitHub Actions checks
+- [ ] GitHub Actions results
+    - [ ] Formatting checked? (`make format`)
+    - [ ] Type check passed? (`make typecheck`)
     - [ ] Lint passed? (`make lint`)
     - [ ] Tests passed? (`make test`)
     - [ ] Mergeable to the main branch?
-- [ ] Reviewed by Copilot?
-- [ ] Is CHANGELOG.md updated?
-- [ ] Is the version in pyproject.toml updated by `uv version --bump ...`?
-- [ ] Are requirements.txt and requirements-dev.txt updated by `make freeze`?
-  (Optional for minor updates.)
+- [ ] Version update
+    - [ ] Update requirements.txt and requirements-dev.txt with `make freeze`
+    - [ ] Add the changes to CHANGELOG.md
+    - [ ] Update the version in pyproject.toml with `uv version --bump ...`
+
+If the checklist above is fine, merge this branch into `main` or a
+`release/v*` branch using **Create a merge commit**.
 
 
 <!--
@@ -51,17 +55,16 @@ $ uv version --bump patch
 -->
 
 <!--
-**Update procedure**
-
-If the checklist above is fine, merge this branch to the main or release
-branch ("Create a merge commit").
+**Workflow after the merge**
 
 After the merge, the Build and Release workflow (release.yml) runs the
 following steps:
 
-1. Check the version in pyproject.toml (`uv version --short`).
-1. If the version is not tagged in git yet, create a tag (`git tag vX.Y.Z`)
-   and push it to the repository. If it is already tagged, the workflow stops
-   there.
-1. GoReleaser runs the release process.
+1. Check the version (`uv version --short`). If it is already released, the
+   workflow stops there.
+1. If the version is not tagged yet, create a tag (`git tag vX.Y.Z`) and push
+   it to the repository.
+1. Build the packages with `uv build`.
+1. GoReleaser creates a GitHub release with the built packages.
+1. The same packages are published to PyPI via Trusted Publishing.
 -->
