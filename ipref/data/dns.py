@@ -29,7 +29,7 @@ def dns_reverse_lookups(ips, timeout=5, num_workers=100):
     lookup_results = asyncio.run(dns_reverse_lookups_async(ips))
 
     hostnames = {}
-    for ip, result in zip(ips, lookup_results):
+    for ip, result in zip(ips, lookup_results, strict=True):
         hostnames[ip] = None
         if isinstance(result, dns.resolver.Answer):
             if len(result) > 0:

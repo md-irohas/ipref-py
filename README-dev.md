@@ -10,7 +10,7 @@ For how to contribute (bug reports, feature requests, and pull requests), see
 
 ## Development tools
 
-- Language: Python 3.9 or later
+- Language: Python 3.10 or later
 - Package manager: `uv` (https://docs.astral.sh/uv/)
 - Formatter: `ruff` (https://docs.astral.sh/ruff/)
 - Linter: `ruff` (https://docs.astral.sh/ruff/)
@@ -29,7 +29,7 @@ Only the conventions that the tools do not check are worth writing down here:
 
 - Docstrings: Google-style comments.
     - Google Python Style Guide: https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings
-- Type hints: Use type hints available in Python 3.9.
+- Type hints: Use type hints available in Python 3.10.
 
 
 ## Directory structure
@@ -193,7 +193,7 @@ Tests and packaging are automated with GitHub Actions.
 
 The test workflow is [.github/workflows/test.yml](.github/workflows/test.yml).
 
-CI tests Python 3.9 through 3.14 on pushes and pull requests to `main`,
+CI tests Python 3.10 through 3.14 on pushes and pull requests to `main`,
 `develop`, and `release/v*`. It also runs weekly and can be started manually
 from the Actions tab.
 The following tasks are executed:

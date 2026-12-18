@@ -26,7 +26,7 @@ Main features:
 
 ## Requirements
 
-- Python 3.9 or later
+- Python 3.10 or later
 - Linux or macOS (It may work on Windows, but this has not been tested.)
 
 
