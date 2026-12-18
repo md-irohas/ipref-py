@@ -11,6 +11,7 @@ on:
       - main
       - develop
       - release/v*
+  workflow_dispatch:
   schedule:
     # 12:00 (JST) every Sunday
     - cron: '0 3 * * 0'
@@ -27,21 +28,20 @@ jobs:
   test:
 
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
 
     strategy:
       matrix:
-        # Ubuntu 20.04: Python 3.8, 3.9
         # Ubuntu 22.04: Python 3.10, 3.11
         # Ubuntu 24.04: Python 3.12
         # Ubuntu 26.04: Python 3.14
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
 
     steps:
     - uses: actions/checkout@v7
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
 
