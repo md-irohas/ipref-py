@@ -1,3 +1,4 @@
+import csv
 import io
 import json
 
@@ -140,7 +141,9 @@ def runner(config):
 
 @pytest.fixture
 def ips():
-    return ["192.0.2.0", "not-ip"]
+    # A public IP with a reverse name and an entry in the ISP test DB, a
+    # non-public IP without either, and a non-IP input.
+    return ["8.8.8.8", "192.0.2.0", "not-ip"]
 
 
 def test__lookup_geoip_db(runner):
@@ -154,42 +157,78 @@ def results(ips):
 
 
 def test_runner__init_results(runner, ips):
-    assert len(runner._init_results(ips)) == 2
+    assert len(runner._init_results(ips)) == len(ips)
 
 
 def test_runner__lookup_dns(runner, results):
+    def reverse_names():
+        return [result.dns.reverse_name for result in results]
+
     runner.config["dns"]["reverse_name"]["enabled"] = False
     assert runner._lookup_dns(results) is False
+    assert reverse_names() == [None, None, None]
 
     runner.config["dns"]["reverse_name"]["enabled"] = True
+    assert runner._lookup_dns(results, skip_dns_lookup_reverse_name=True) is False
+    assert reverse_names() == [None, None, None]
+
     assert runner._lookup_dns(results) is True
+    assert reverse_names() == ["dns.google.", None, None]
 
 
 def test_runner__lookup_geoip_dbs(runner, results):
     assert runner._lookup_geoip_dbs(results) is True
 
+    assert [result.geoip.isp is not None for result in results] == [True, False, False]
+    # country is not configured in TEST_CONFIG.
+    assert [result.geoip.country for result in results] == [None, None, None]
+
 
 def test_runner_lookup(runner, ips):
-    runner.lookup(ips)
+    results = runner.lookup(ips)
+
+    assert [result.meta.raw_input for result in results] == ips
 
 
-def test_runner_dump_as_json(runner, results):
-    runner.dump_as_json(results)
+def test_runner_dump_as_json(runner, results, ips):
+    fp = io.StringIO()
+    runner.dump_as_json(results, fp=fp)
+
+    data = json.loads(fp.getvalue())
+    assert [item["meta"]["raw_input"] for item in data] == ips
 
 
-def test_runner_dump_as_json_lines(runner, results):
-    runner.dump_as_json_lines(results)
+def test_runner_dump_as_json_lines(runner, results, ips):
+    fp = io.StringIO()
+    runner.dump_as_json_lines(results, fp=fp)
+
+    data = [json.loads(line) for line in fp.getvalue().splitlines()]
+    assert [item["meta"]["raw_input"] for item in data] == ips
 
 
-def test_runner_dump_as_csv(runner, results):
-    runner.dump_as_csv(results)
+def test_runner_dump_as_csv(runner, results, ips):
+    fp = io.StringIO()
+    runner.dump_as_csv(results, fp=fp)
+
+    rows = list(csv.reader(io.StringIO(fp.getvalue())))
+    # The header falls back to output.columns in the config.
+    assert rows[0] == runner.config["output"]["columns"]
+    assert [row[0] for row in rows[1:]] == ips
 
 
-def test_runner_dump(runner, results):
-    runner.dump(results, output_format="json")
-    runner.dump(results, output_format="jsonl")
-    runner.dump(results, output_format="csv")
-    runner.dump(results, output_format="tsv")
+def _dump(runner, results, output_format):
+    fp = io.StringIO()
+    runner.dump(results, fp=fp, output_format=output_format)
+    return fp.getvalue()
+
+
+def test_runner_dump(runner, results, ips):
+    columns = runner.config["output"]["columns"]
+
+    assert len(json.loads(_dump(runner, results, "json"))) == len(ips)
+    assert len(_dump(runner, results, "jsonl").splitlines()) == len(ips)
+    assert _dump(runner, results, "csv").splitlines()[0] == ",".join(columns)
+    assert _dump(runner, results, "tsv").splitlines()[0] == "\t".join(columns)
 
     with pytest.raises(ValueError):
         runner.dump(results, output_format="not-supported")
