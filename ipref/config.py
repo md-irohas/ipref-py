@@ -96,8 +96,8 @@ class Config(dict):
             data = yaml.safe_load(f)
             self._check_and_abort(data)
             # NOTE: A later file replaces whole top-level sections rather than
-            # merging into them, so every config file has to be complete.
-            # Merging is planned for v0.4 (issue #21).
+            # merging into them, so each section written in a file has to be
+            # complete.
             self.update(**data)
 
         self._is_loaded = True
