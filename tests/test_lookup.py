@@ -135,9 +135,7 @@ def runner(config):
     db = GeoIPDB.instance()
     db.setup_dbs(**config["geoip"]["dbs"])
 
-    yield Runner(config)
-
-    db.clear_dbs()
+    return Runner(config)
 
 
 @pytest.fixture

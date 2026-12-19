@@ -13,9 +13,6 @@ def test_set_nameservers():
     assert before != after
     assert after == ["192.0.2.0"]
 
-    # Reset nameservers for other tests.
-    resolver.nameservers = before
-
 
 def test_get_nameservers():
     assert isinstance(get_nameservers(), list)
