@@ -102,7 +102,7 @@ typing-extensions==4.16.0 ; python_full_version < '3.13'
     #   aiosignal
     #   exceptiongroup
     #   multidict
-urllib3==2.8.0
+urllib3==2.8.1
     # via requests
 werkzeug==3.1.9
     # via flask
