@@ -1,34 +1,35 @@
 # ChangeLog
 
-## v0.3.0 / 2023-08-23
+## v0
 
-- [WEB] Add API (v1) to look-up IP addresses.
+### v0.3
 
+- v0.3.1 / 2026-12-19
+    - build: drop support for Python 3.9 and earlier
+    - feat: show the version number in the footer (WEB)
+    - fix: make `python -m ipref` run the CLI (CLI)
+    - fix: return 400 instead of 500 for malformed `csv_noheader` / `csv_nocomma` in API v1 (WEB)
+- v0.3.0 / 2023-08-23
+    - feat: add API (v1) to look up IP addresses (WEB)
 
-## v0.2.1 / 2023-05-01
+### v0.2
 
-- [CLI/WEB] Fix a bug that tildes in filenames are not expanded.
+- v0.2.1 / 2023-05-01
+    - fix: expand tildes in filenames (CLI/WEB)
+- v0.2.0 / 2023-01-18
+    - feat: add an option to specify nameservers for DNS lookups (`dns.reverse_name.nameservers` in config.yaml.orig) (CLI/WEB)
+    - feat: add the version number to config.yaml.orig (CLI/WEB)
+    - feat: show the nameservers (WEB)
+    - feat: add an option to show national flags after country codes (`web.search[{name: Misc}]` in config.yaml.orig) (WEB)
 
+### v0.1
 
-## v0.2.0 / 2023-01-18
+- v0.1.0 / 2023-01-12
+    - feat: support TSV as an output format (CLI)
+    - feat: add a simple web interface (WEB)
+    - perf: send DNS queries only when they are needed (CLI/WEB)
 
-- [CLI/WEB] Add an option to specify nameservers' IP addresses for DNS lookups.
-    - config.yaml.orig: dns.reverse_name.nameservers
-- [CLI/WEB] Add version number to config.yaml.orig.
-- [WEB] The nameservers are shown in the web interface.
-- [WEB] Add an option to show national flags after country codes.
-    - config.yaml.orig: web.search[{name: Misc}]
+### v0.0
 
-
-## v0.1.0 / 2023-01-12
-
-- [CLI] Support TSV for output_format.
-- [WEB] Implement a simple web interface.
-- [CLI/WEB] Send DNS queries only when they are needed.
-
-
-## v0.0.0
-
-This is the first commit.
-This commit includes rough implementation to look up IP addresses in GeoIP
-databases by a command.
+- v0.0.0
+    - feat: implement a command to look up IP addresses in GeoIP databases (CLI)
