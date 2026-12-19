@@ -62,8 +62,8 @@ You can install `ipref-py` from PyPI. Wheel files are also available from the
 Create a configuration file.
 The following configuration templates are available:
 
-- GeoIP2: https://github.com/md-irohas/ipref-py/blob/main/ipref/config.yaml.orig
-- GeoLite: https://github.com/md-irohas/ipref-py/blob/main/ipref/config-geolite.yaml.orig
+- GeoIP2: https://github.com/md-irohas/ipref-py/blob/main/ipref/config.example.yaml
+- GeoLite: https://github.com/md-irohas/ipref-py/blob/main/ipref/config-geolite.example.yaml
 
 Configuration files are loaded from the following paths:
 
@@ -133,7 +133,7 @@ meta.raw_input,meta.ip_address_types,geoip.city.continent.names.en,geoip.city.co
 ### Example-2: Flexible output
 
 You can specify which columns are printed in the CSV/TSV formats.
-See the `output.columns` section in `config.yaml.orig` for the list of column names.
+See the `output.columns` section in `config.example.yaml` for the list of column names.
 
 ```sh
 $ ipref -O csv --csv-columns meta.raw_input,geoip.city.country.name "1.1.1.1" "8.8.8.8"
@@ -202,7 +202,7 @@ $ curl -X POST -F columns=meta.raw_input,meta.ip_address_types -F data=@path/to/
 ```
 
 - `columns`: List of column names separated by commas (,).
-  See the `output.columns` values in [ipref/config.yaml.orig](ipref/config.yaml.orig) for the available column names.
+  See the `output.columns` values in [ipref/config.example.yaml](ipref/config.example.yaml) for the available column names.
   If omitted, the items whose `checked` values are true in `web.search` are used by default.
 - `data`: Path to a file containing a list of IP addresses separated by newlines (\n).
 - `csv_noheader`: If set to 1, the CSV header is not printed (default: 0).

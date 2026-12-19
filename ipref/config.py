@@ -4,7 +4,7 @@ import os
 
 import yaml
 
-# See config.yaml.orig for the full documentation.
+# See config.example.yaml for the full documentation.
 DEFAULT_CONFIG = {
     "version": 2,
     "dns": {
