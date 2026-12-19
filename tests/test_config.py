@@ -1,10 +1,8 @@
-import os
-
 import pytest
 
 from ipref.config import DEFAULT_CONFIG, Config
 
-from .conftest import TEST_CONFIG
+from .conftest import TEST_CONFIG, TEST_CONFIG_FULL
 
 
 @pytest.fixture(name="config")
@@ -57,14 +55,18 @@ def test_config_is_loaded(config):
     assert config.is_loaded() is True
 
 
-def test_config_load(config):
+def test_config_load(config, monkeypatch):
     # without filename / env
     config.load()
+    assert config["dns"]["reverse_name"]["nameservers"] is None
 
     # with ENV
-    os.environ[config.CONFIG_VARNAME] = TEST_CONFIG
+    monkeypatch.setenv(config.CONFIG_VARNAME, TEST_CONFIG_FULL)
     config.load()
-    del os.environ[config.CONFIG_VARNAME]
+    assert config["dns"]["reverse_name"]["nameservers"] == ["8.8.8.8", "8.8.4.4"]
 
-    # with filename
+    # with filename (loaded after the one in the env)
     config.load(TEST_CONFIG)
+    assert config["dns"]["reverse_name"]["nameservers"] is None
+    # A later file replaces whole sections, so DBs only in TEST_CONFIG_FULL are gone.
+    assert "country" not in config["geoip"]["dbs"]

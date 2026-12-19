@@ -60,6 +60,7 @@ def test_unixtime_to_datetime():
 def test_is_in():
     assert is_in("foo", ["foo", "bar"]) is True
     assert is_in("foo", None, ["foo", "bar"]) is True
+    assert is_in("foo", ["bar"], ["foo"]) is False
     assert is_in("foo", ["fizz", "buzz"]) is False
     assert is_in("foo", None, ["fizz", "buzz"]) is False
     assert is_in("foo", None, None) is False
