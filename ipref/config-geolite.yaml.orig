@@ -26,8 +26,8 @@ dns:
 geoip:
   dbs:
     # country: null
-    city: tests/data/GeoLite2-City.mmdb
-    asn: tests/data/GeoLite2-ASN.mmdb
+    city: tests/maxmind/GeoLite2-City.mmdb
+    asn: tests/maxmind/GeoLite2-ASN.mmdb
 
 ############################################################################
 # Output [CLI]

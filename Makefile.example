@@ -1,0 +1,89 @@
+
+# do nothing.
+.PHONY: all
+all:
+
+
+# install libraries for app.
+.PHONY: install
+install:
+	uv sync --all-extras
+
+
+# install libraries for dev.
+.PHONY: install-dev
+install-dev:
+	uv sync --all-extras --dev
+
+
+# build app.
+.PHONY: build
+build:
+	uv build
+
+
+# check formatter.
+.PHONY: format
+format:
+	uv run ruff format --check .
+
+
+# apply formatter.
+.PHONY: format-fix
+format-fix:
+	uv run ruff format .
+
+
+# lint package.
+.PHONY: lint
+lint:
+	uv run ruff check .
+
+
+# apply lint fixes.
+.PHONY: lint-fix
+lint-fix:
+	uv run ruff check --fix .
+
+
+# type check package.
+.PHONY: typecheck
+typecheck:
+	uv run ty check
+
+
+# run help.
+.PHONY: show-usage
+show-usage:
+	uv run ipref --version > /dev/null
+	uv run ipref --help > /dev/null
+
+
+# run Flask development server for the web interface.
+# set the IPREF_CONF environment variable to your configuration file if
+# necessary. do NOT use this server in production.
+#
+# NOTE: not Flask's default port 5000. On macOS the AirPlay Receiver listens on
+# *:5000 (IPv4 and IPv6). A forwarder can still bind 127.0.0.1:5000 next to it,
+# so nothing reports a conflict, but "localhost" resolves to ::1 first and the
+# browser reaches AirPlay instead, which answers 403. Any free port avoids this;
+# with 5001 an unused ::1 is refused and the client falls back to IPv4.
+SERVE_PORT ?= 5001
+
+.PHONY: serve
+serve:
+	uv run ipref-web run --debug --port $(SERVE_PORT)
+
+
+# make requirements.txt and requirements-dev.txt.
+.PHONY: freeze
+freeze:
+	uv export --format requirements.txt --no-hashes --all-extras --no-dev > requirements.txt
+	uv export --format requirements.txt --no-hashes --all-extras > requirements-dev.txt
+
+
+# test package.
+# pytest options are set in pyproject.toml
+.PHONY: test
+test:
+	uv run pytest

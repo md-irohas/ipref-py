@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 import io
 import logging
 
@@ -17,6 +15,7 @@ from flask import (
 )
 from flask.cli import FlaskGroup
 
+from . import __version__
 from .__main__ import setup_logger
 from .config import Config
 from .data.dns import get_nameservers, set_nameservers
@@ -71,13 +70,13 @@ def get_header_name(s):
             if item["data"] == s:
                 return item["label"]
 
-    raise ValueError("invalid 'data' value in web.search: %s" % (s))
+    raise ValueError(f"invalid 'data' value in web.search: {s}")
 
 
 def escape_column(s):
     if s is None:
         return "-"
-    if isinstance(s, set) or isinstance(s, list):
+    if isinstance(s, (set, list)):
         return " ".join(s)
     return s
 
@@ -91,6 +90,7 @@ def make_flag(cc):
 @bp.app_context_processor
 def register_context_processor():
     return dict(
+        version=__version__,
         get_dot_item=get_dot_item,
         get_header_name=get_header_name,
         escape_column=escape_column,
@@ -104,11 +104,7 @@ def register_context_processor():
 
 
 def columns_in_request():
-    return [
-        key
-        for key, value in request.form.items()
-        if key != "data" and not key.startswith("misc.") and value == "on"
-    ]
+    return [key for key, value in request.form.items() if key != "data" and not key.startswith("misc.") and value == "on"]
 
 
 def data_in_request():
@@ -123,7 +119,7 @@ def get_metadata():
         data["nameservers"] = ", ".join(get_nameservers())
 
     # GeoIP
-    geoip_db = GeoIPDB().instance()
+    geoip_db = GeoIPDB.instance()
     for k, v in geoip_db.metadata.items():
         data[k] = unixtime_to_datetime(v.build_epoch).isoformat()
 
@@ -152,13 +148,9 @@ def search():
         data = data_in_request()
         skip_dns_lookup_reverse_name = not is_in("dns.reverse_name", columns)
         runner = Runner(config)
-        results = runner.lookup(
-            data, skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name
-        )
+        results = runner.lookup(data, skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name)
 
-    return render_template(
-        "search.html", metadata=metadata, columns=columns, results=results
-    )
+    return render_template("search.html", metadata=metadata, columns=columns, results=results)
 
 
 ############################################################################
@@ -187,13 +179,9 @@ def apiv1_data_in_request():
     return split_data(request.files["data"].read().decode("utf-8"))
 
 
-def apiv1_render_as_csv(
-    columns, data, skip_dns_lookup_reverse_name, include_header, escape_comma
-):
+def apiv1_render_as_csv(columns, data, skip_dns_lookup_reverse_name, include_header, escape_comma):
     runner = Runner(config)
-    results = runner.lookup(
-        data, skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name
-    )
+    results = runner.lookup(data, skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name)
 
     buffer = io.StringIO()
     runner.dump_as_csv(
@@ -215,8 +203,13 @@ def apiv1_search():
     data = apiv1_data_in_request()
     output_format = request.args.get("format", "csv")
     skip_dns_lookup_reverse_name = not is_in("dns.reverse_name", columns)
-    csv_include_header = False if int(request.args.get("csv_noheader", 0)) else True
-    csv_escape_comma = True if int(request.args.get("csv_nocomma", 0)) else False
+    try:
+        csv_include_header = not int(request.args.get("csv_noheader", 0))
+        csv_escape_comma = bool(int(request.args.get("csv_nocomma", 0)))
+    except ValueError:
+        # A malformed flag is a client error, not a server one. Note that
+        # `?csv_nocomma=` (an empty value) reaches here too.
+        abort(400)
 
     if output_format == "csv":
         return apiv1_render_as_csv(

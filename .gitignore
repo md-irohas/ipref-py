@@ -1,10 +1,48 @@
+# editor
+.vscode/
+*.swp
+.DS_Store
+
+# Claude Code (personal settings)
+.claude/
+
+# build
 /build/
 /dist/
-/env/
-/ipref.egg-info/
+/dist-release/
+/*.egg-info/
+
+# cache
+__pycache__/
+*.py[cod]
+.cache/
+.ruff_cache/
+
+# virtualenv
+# NOTE: .venv*/ also covers .venv-container/, the devcontainer's own environment.
+.env/
+.venv*/
+env/
+env-dev/
+venv/
+venv-dev/
+
+# test
+.pytest_cache/
+
+# coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# temporal files
+/Makefile
+/.devcontainer/devcontainer.json
+/.devcontainer/devcontainer-lock.json
+
+# ipref-specific
 /instance/
+/config.yaml
 /tests/etc/config-real.yaml
 /tests/data-real/
-/tests/real-data/
-/.coverage
-/config.yaml

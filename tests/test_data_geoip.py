@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-
-
 import pytest
 
 from ipref.data.geoip import GeoIPDB
@@ -17,7 +14,7 @@ def geoip_db_empty():
 
 @pytest.fixture(name="db")
 def geoip_db_setup():
-    return GeoIPDB(city="tests/data/GeoIP2-City-Test.mmdb", domain=None)
+    return GeoIPDB(city="tests/maxmind/GeoIP2-City-Test.mmdb", domain=None)
 
 
 def test_geoipdb_metadata(db):
@@ -25,7 +22,7 @@ def test_geoipdb_metadata(db):
 
 
 def test_geoipdb_setup_dbs(empty_db):
-    empty_db.setup_dbs(city="tests/data/GeoIP2-City-Test.mmdb")
+    empty_db.setup_dbs(city="tests/maxmind/GeoIP2-City-Test.mmdb")
 
     with pytest.raises(OSError):
         empty_db.setup_dbs(city="not-found")

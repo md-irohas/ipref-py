@@ -1,3 +1,102 @@
 [build-system]
-requires = ["setuptools"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "ipref"
+version = "0.3.1"
+authors = [
+	{ name = "mkt", email = "md.irohas@gmail.com" }
+]
+description = "A simple utility to look up IP addresses in MaxMind's GeoIP databases (CLI & WEB)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+
+requires-python = ">=3.10"
+classifiers = [
+	"Environment :: Console",
+	"Environment :: Web Environment",
+	"Framework :: Flask",
+	"Intended Audience :: Science/Research",
+	"Intended Audience :: System Administrators",
+	"Operating System :: MacOS",
+	"Operating System :: POSIX :: Linux",
+	"Programming Language :: Python :: 3",
+	"Programming Language :: Python :: 3 :: Only",
+	"Programming Language :: Python :: 3.10",
+	"Programming Language :: Python :: 3.11",
+	"Programming Language :: Python :: 3.12",
+	"Programming Language :: Python :: 3.13",
+	"Programming Language :: Python :: 3.14",
+	"Topic :: Internet",
+	"Topic :: System :: Networking",
+]
+dependencies = [
+	"dnspython",
+	"geoip2",
+	"pyyaml",
+]
+
+[project.optional-dependencies]
+web = [
+	"Flask",
+	"gunicorn",
+	"emoji-country-flag",
+]
+
+[project.urls]
+Homepage = "https://github.com/md-irohas/ipref-py/"
+Issues = "https://github.com/md-irohas/ipref-py/issues"
+
+[project.scripts]
+ipref = "ipref.__main__:main"
+ipref-web = "ipref.web:run_dev"
+
+[tool.ruff]
+line-length = 127
+# NOTE: `.venv` is already in ruff's default exclude list, but `.venv-container`
+# (the devcontainer's own environment, see .devcontainer/devcontainer.json) is
+# not. Without this it would be skipped only because .gitignore happens to cover
+# it, which breaks under --no-respect-gitignore. Listed explicitly instead.
+extend-exclude = [".venv", ".venv-container"]
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: Pyflakes, I: isort, UP: pyupgrade, B: flake8-bugbear, G: flake8-logging-format
+select = ["E", "W", "F", "I", "UP", "B", "G"]
+
+# NOTE: ty's `exclude` is additive - it is applied on top of ty's own defaults
+# rather than replacing them, so listing these does not lose `dist/` etc.
+[tool.ty.src]
+exclude = [".venv", ".venv-container"]
+
+[tool.pytest.ini_options]
+addopts = [
+	"--cov=./ipref/",
+	"--cov-report=term",
+	"--cov-report=html",
+	"--log-cli-level=INFO"
+]
+
+[tool.coverage.run]
+omit = [
+	"*/__main__.py",
+	"tests/*.py",
+]
+
+[tool.uv]
+exclude-newer = "7 days"
+
+[tool.uv.build-backend]
+module-name = "ipref"
+module-root = ""
+
+# for uv
+[dependency-groups]
+dev = [
+	"ruff",
+	"pytest",
+	"pytest-cov",
+	"pytest-mock",
+	"ty",
+]

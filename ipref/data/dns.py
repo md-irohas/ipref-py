@@ -1,12 +1,8 @@
-# -*- coding: utf-8 -*-
-
-
 import asyncio
 
 import dns.asyncresolver
 import dns.exception
 import dns.resolver
-
 
 resolver = dns.asyncresolver.Resolver()
 
@@ -29,11 +25,10 @@ def dns_reverse_lookups(ips, timeout=5, num_workers=100):
         lookups = [dns_reverse_lookup_async(ip, sem) for ip in ips_]
         return await asyncio.gather(*lookups, return_exceptions=True)
 
-    # NOTE: after Python3.7
     lookup_results = asyncio.run(dns_reverse_lookups_async(ips))
 
-    hostnames = dict()
-    for ip, result in zip(ips, lookup_results):
+    hostnames = {}
+    for ip, result in zip(ips, lookup_results, strict=True):
         hostnames[ip] = None
         if isinstance(result, dns.resolver.Answer):
             if len(result) > 0:
