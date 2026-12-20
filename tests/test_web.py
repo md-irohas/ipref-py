@@ -187,7 +187,7 @@ def test_web_search_post_with_full_client(client_full):
     for word in [
         # Meta
         "nameservers: 8.8.8.8, 8.8.4.4",
-        "country: 2026-10-22",
+        f"country: {get_metadata()['country']}",
         # Results
         "public",
         "in-addr.arpa",
