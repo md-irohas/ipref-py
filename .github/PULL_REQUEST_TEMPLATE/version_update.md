@@ -1,5 +1,5 @@
 ---
-# URL Example: https://github.com/md-irohas/ipref-py/compare/main...develop?template=version_update
+# URL Example: https://github.com/md-irohas/ipref-py/compare/main...develop?template=version_update.md
 
 # NOTE: This metadata is not recognized automatically. Fill it in manually.
 name: Package release
@@ -23,18 +23,19 @@ vX.Y.Z
 **Checklist**
 
 - [ ] GitHub Actions results
-    - [ ] Formatting checked? (`make format`)
-    - [ ] Type check passed? (`make typecheck`)
     - [ ] Lint passed? (`make lint`)
     - [ ] Tests passed? (`make test`)
-    - [ ] Mergeable to the main branch?
+    - [ ] The target branch is correct and there are no conflicts?
 - [ ] Version update
     - [ ] Update requirements.txt and requirements-dev.txt with `make freeze`
     - [ ] Add the changes to CHANGELOG.md
     - [ ] Update the version in pyproject.toml with `uv version --bump ...`
 
-If the checklist above is fine, merge this branch into `main` or a
-`release/v*` branch using **Create a merge commit**.
+For a regular release, merge into `main`.
+For a maintenance release, merge into the target `release/v*` branch.
+Use "Create a merge commit" in both cases.
+
+After the merge, the Build and Release workflow automatically tags the commit and creates the release.
 
 
 <!--
@@ -52,9 +53,7 @@ $ uv version --bump major
 $ uv version --bump minor
 $ uv version --bump patch
 ```
--->
 
-<!--
 **Workflow after the merge**
 
 After the merge, the Build and Release workflow (release.yml) runs the
