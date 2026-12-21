@@ -69,6 +69,8 @@ class ResultJSONEncoder(json.JSONEncoder):
 
 
 class Result:
+    VERSION = __name__.split(".")[0] + "-" + __version__
+
     def __init__(self, raw_input):
         # Meta data
         self.meta = SimpleNamespace()
@@ -99,7 +101,7 @@ class Result:
     def to_dict(self):
         return {
             "meta": {
-                "version": __name__.split(".")[0] + "-" + __version__,
+                "version": self.VERSION,
                 "raw_input": self.meta.raw_input,
                 "ip_address": self.meta.ip_address,
                 "ip_address_types": self.meta.ip_address_types,
