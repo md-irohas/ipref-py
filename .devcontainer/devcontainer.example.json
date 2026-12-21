@@ -26,13 +26,10 @@
 		"LANG": "C.UTF-8",
 		"LC_ALL": "C.UTF-8",
 
-		// uv and virtualenv (see README-dev.md for why the container has its own venv):
+		// uv and virtualenv:
 		// VIRTUAL_ENV is unused by uv, but keep it in sync with PATH for bare python/pytest/pip.
 		"UV_PROJECT_ENVIRONMENT": "${containerWorkspaceFolder}/.venv-container",
 		"VIRTUAL_ENV": "${containerWorkspaceFolder}/.venv-container",
-
-		// The uv cache and the bind-mounted workspace are on different filesystems, so uv
-		// cannot hardlink into .venv-container. Declaring copy skips the failed probe and its warning.
 		"UV_LINK_MODE": "copy"
 	},
 	"remoteEnv": {
@@ -64,7 +61,10 @@
 	},
 	"postCreateCommand": {
 		// Python packages installation (--all-extras is for the "web" extra)
-		"install-python-packages": "uv sync --all-extras --all-groups"
+		"install-python-packages": "uv sync --all-extras --all-groups",
+		// Workaround: on macOS (Lima/vz), virtiofs reports the owner as the accessing user, and the cached
+		// owner seen by another user (e.g., root) causes git's "dubious ownership" error intermittently.
+		"git-safe-directory": "git config --global --add safe.directory ${containerWorkspaceFolder}"
 	},
 
 	"customizations": {

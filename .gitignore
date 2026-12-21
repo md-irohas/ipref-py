@@ -3,14 +3,14 @@
 *.swp
 .DS_Store
 
-# Claude Code (personal settings)
-.claude/
-
 # build
+/.devcontainer/devcontainer.json
+/.devcontainer/devcontainer-lock.json
 /build/
 /dist/
 /dist-release/
 /*.egg-info/
+/Makefile
 
 # cache
 __pycache__/
@@ -19,9 +19,9 @@ __pycache__/
 .ruff_cache/
 
 # virtualenv
-# NOTE: .venv*/ also covers .venv-container/, the devcontainer's own environment.
 .env/
-.venv*/
+.venv/
+.venv-container/
 env/
 env-dev/
 venv/
@@ -35,14 +35,3 @@ htmlcov/
 .coverage
 .coverage.*
 coverage.xml
-
-# temporal files
-/Makefile
-/.devcontainer/devcontainer.json
-/.devcontainer/devcontainer-lock.json
-
-# ipref-specific
-/instance/
-/config.yaml
-/tests/etc/config-real.yaml
-/tests/data-real/
