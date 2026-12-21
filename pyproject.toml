@@ -55,11 +55,13 @@ ipref-web = "ipref.web:run_dev"
 
 [tool.ruff]
 line-length = 127
-# NOTE: `.venv` is already in ruff's default exclude list, but `.venv-container`
-# (the devcontainer's own environment, see .devcontainer/devcontainer.json) is
-# not. Without this it would be skipped only because .gitignore happens to cover
-# it, which breaks under --no-respect-gitignore. Listed explicitly instead.
-extend-exclude = [".venv", ".venv-container"]
+# NOTE: use extend-exclude, not exclude; exclude replaces ruff's default exclude list (.venv/, .git/, etc.).
+extend-exclude = [
+    "docs/",
+    ".venv-container/",
+    # NOTE: ruff 0.16+ includes *.md by default and formats Python code blocks in Markdown.
+    "*.md"
+]
 
 [tool.ruff.lint]
 # E/W: pycodestyle, F: Pyflakes, I: isort, UP: pyupgrade, B: flake8-bugbear, G: flake8-logging-format
