@@ -86,7 +86,7 @@ pytest==9.2.0
     #   pytest-mock
 pytest-cov==7.1.0
 pytest-mock==3.17.0
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via ipref
 requests==2.34.2
     # via geoip2
