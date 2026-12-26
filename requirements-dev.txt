@@ -78,7 +78,7 @@ propcache==0.5.4
     # via
     #   aiohttp
     #   yarl
-pygments==2.21.0
+pygments==2.21.1
     # via pytest
 pytest==9.2.0
     # via
@@ -90,12 +90,12 @@ pyyaml==6.0.4
     # via ipref
 requests==2.34.2
     # via geoip2
-ruff==0.17.7
+ruff==0.17.8
 tomli==2.5.0 ; python_full_version < '3.11'
     # via
     #   coverage
     #   pytest
-ty==1.4.0
+ty==1.5.0
 typing-extensions==4.16.0 ; python_full_version < '3.13'
     # via
     #   aiohttp
