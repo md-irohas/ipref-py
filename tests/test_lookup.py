@@ -295,6 +295,8 @@ def test_run_with_full(output_format):
         "139.75309",
         "True",
         # "False",  # False is not found in anonymous_ip database
+        "2025-04-14",  # anonymous_plus.network_last_seen
+        "West Berkshire",  # subdivisions.most_specific
         "Cable/DSL",
         "15169",
         "Google Inc.",

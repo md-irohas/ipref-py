@@ -26,8 +26,8 @@ dns:
 geoip:
   dbs:
     # country: null
-    city: tests/maxmind/GeoLite2-City.mmdb
-    asn: tests/maxmind/GeoLite2-ASN.mmdb
+    city: tests/maxmind/GeoLite2-City-Test.mmdb
+    asn: tests/maxmind/GeoLite2-ASN-Test.mmdb
 
 ############################################################################
 # Output [CLI]
@@ -44,18 +44,40 @@ output:
     # - dns.reverse_name
 
     # GeoIP2 Country / GeoLite Country
+    # - geoip.country.continent.code
     # - geoip.country.continent.names.en
     # - geoip.country.country.iso_code
     # - geoip.country.country.names.en
+    # - geoip.country.country.is_in_european_union
+    # - geoip.country.registered_country.iso_code
+    # - geoip.country.registered_country.names.en
+    # - geoip.country.registered_country.is_in_european_union
+    # - geoip.country.represented_country.iso_code
+    # - geoip.country.represented_country.names.en
+    # - geoip.country.represented_country.is_in_european_union
+    # - geoip.country.represented_country.type
 
     # GeoIP2 City / GeoLite City
+    # - geoip.city.continent.code
     - geoip.city.continent.names.en
     - geoip.city.country.iso_code
     - geoip.city.country.names.en
+    # - geoip.city.country.is_in_european_union
+    # - geoip.city.subdivisions.most_specific.iso_code
+    - geoip.city.subdivisions.most_specific.names.en
     - geoip.city.city.names.en
     - geoip.city.postal.code
     - geoip.city.location.latitude
     - geoip.city.location.longitude
+    # - geoip.city.location.accuracy_radius
+    # - geoip.city.location.time_zone
+    # - geoip.city.registered_country.iso_code
+    # - geoip.city.registered_country.names.en
+    # - geoip.city.registered_country.is_in_european_union
+    # - geoip.city.represented_country.iso_code
+    # - geoip.city.represented_country.names.en
+    # - geoip.city.represented_country.is_in_european_union
+    # - geoip.city.represented_country.type
 
     # GeoLite ASN
     - geoip.asn.autonomous_system_number
@@ -70,6 +92,12 @@ web:
   title: ipref
 
   # Search checkboxes.
+  # Only commonly used items are listed here. To add another one, pick a key from
+  # 'output.columns' above and add an entry to the 'items' list of a category:
+  #
+  #   - label: Represented Country                         # Text on the form
+  #     checked: false                                     # Checked by default?
+  #     data: geoip.city.represented_country.names.en      # Key in output.columns
   search:
     - name: Meta
       items:
@@ -100,6 +128,12 @@ web:
     #     - label: Country
     #       checked: true
     #       data: geoip.country.country.names.en
+    #     - label: EU Member
+    #       checked: false
+    #       data: geoip.country.country.is_in_european_union
+    #     - label: Reg. Country
+    #       checked: false
+    #       data: geoip.country.registered_country.names.en
 
     - name: City
       items:
@@ -112,6 +146,15 @@ web:
         - label: Country
           checked: true
           data: geoip.city.country.names.en
+        # - label: EU Member
+        #   checked: false
+        #   data: geoip.city.country.is_in_european_union
+        # - label: Subdivision Code
+        #   checked: false
+        #   data: geoip.city.subdivisions.most_specific.iso_code
+        - label: Subdivision
+          checked: false
+          data: geoip.city.subdivisions.most_specific.names.en
         - label: City
           checked: true
           data: geoip.city.city.names.en
@@ -124,6 +167,15 @@ web:
         - label: Longitude
           checked: false
           data: geoip.city.location.longitude
+        # - label: Accuracy Radius (km)
+        #   checked: false
+        #   data: geoip.city.location.accuracy_radius
+        # - label: Time Zone
+        #   checked: false
+        #   data: geoip.city.location.time_zone
+        # - label: Reg. Country
+        #   checked: false
+        #   data: geoip.city.registered_country.names.en
 
     - name: ASN
       items:
@@ -133,3 +185,10 @@ web:
       - label: AS Org.
         checked: true
         data: geoip.asn.autonomous_system_organization
+
+    # The following items are special flags [v2-]
+    - name: Misc
+      items:
+      - label: Include National Flags in Country Code
+        checked: true
+        data: misc.include_national_flags

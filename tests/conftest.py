@@ -9,6 +9,7 @@ from ipref.web import create_app
 
 TEST_IP_LIST = [
     "81.2.69.0",  # anonymous ip
+    "1.2.0.1",  # anonymous plus
     "2001:218::",  # city
     "1.0.0.0",  # connection type
     "2001:218::",  # country

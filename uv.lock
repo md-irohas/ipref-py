@@ -950,7 +950,7 @@ requires-dist = [
     { name = "dnspython" },
     { name = "emoji-country-flag", marker = "extra == 'web'" },
     { name = "flask", marker = "extra == 'web'" },
-    { name = "geoip2" },
+    { name = "geoip2", specifier = ">=5.1.0" },
     { name = "gunicorn", marker = "extra == 'web'" },
     { name = "pyyaml" },
 ]

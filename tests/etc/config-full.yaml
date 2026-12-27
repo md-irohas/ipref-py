@@ -20,6 +20,7 @@ geoip:
     country: tests/maxmind/GeoIP2-Country-Test.mmdb
     city: tests/maxmind/GeoIP2-City-Test.mmdb
     anonymous_ip: tests/maxmind/GeoIP2-Anonymous-IP-Test.mmdb
+    anonymous_plus: tests/maxmind/GeoIP-Anonymous-Plus-Test.mmdb
     connection_type: tests/maxmind/GeoIP2-Connection-Type-Test.mmdb
     domain: tests/maxmind/GeoIP2-Domain-Test.mmdb
     enterprise: tests/maxmind/GeoIP2-Enterprise-Test.mmdb
@@ -40,18 +41,42 @@ output:
     - dns.reverse_name
 
     # GeoIP2 Country / GeoLite Country
+    - geoip.country.continent.code
     - geoip.country.continent.names.en
     - geoip.country.country.iso_code
     - geoip.country.country.names.en
+    - geoip.country.country.is_in_european_union
+    - geoip.country.registered_country.iso_code
+    - geoip.country.registered_country.names.en
+    - geoip.country.registered_country.is_in_european_union
+    - geoip.country.represented_country.iso_code
+    - geoip.country.represented_country.names.en
+    - geoip.country.represented_country.is_in_european_union
+    - geoip.country.represented_country.type
+    - geoip.country.traits.is_anycast
 
     # GeoIP2 City / GeoLite City
+    - geoip.city.continent.code
     - geoip.city.continent.names.en
     - geoip.city.country.iso_code
     - geoip.city.country.names.en
+    - geoip.city.country.is_in_european_union
+    - geoip.city.subdivisions.most_specific.iso_code
+    - geoip.city.subdivisions.most_specific.names.en
     - geoip.city.city.names.en
     - geoip.city.postal.code
     - geoip.city.location.latitude
     - geoip.city.location.longitude
+    - geoip.city.location.accuracy_radius
+    - geoip.city.location.time_zone
+    - geoip.city.registered_country.iso_code
+    - geoip.city.registered_country.names.en
+    - geoip.city.registered_country.is_in_european_union
+    - geoip.city.represented_country.iso_code
+    - geoip.city.represented_country.names.en
+    - geoip.city.represented_country.is_in_european_union
+    - geoip.city.represented_country.type
+    - geoip.city.traits.is_anycast
 
     # GeoIP2 Anonymous IP
     - geoip.anonymous_ip.is_anonymous
@@ -61,6 +86,17 @@ output:
     - geoip.anonymous_ip.is_tor_exit_node
     - geoip.anonymous_ip.is_residential_proxy
 
+    # GeoIP Anonymous Plus
+    - geoip.anonymous_plus.is_anonymous
+    - geoip.anonymous_plus.is_anonymous_vpn
+    - geoip.anonymous_plus.is_hosting_provider
+    - geoip.anonymous_plus.is_public_proxy
+    - geoip.anonymous_plus.is_residential_proxy
+    - geoip.anonymous_plus.is_tor_exit_node
+    - geoip.anonymous_plus.anonymizer_confidence
+    - geoip.anonymous_plus.network_last_seen
+    - geoip.anonymous_plus.provider_name
+
     # GeoIP2 Connection Type
     - geoip.connection_type.connection_type
 
@@ -68,11 +104,40 @@ output:
     - geoip.domain.domain
 
     # GeoIP2 Enterprise
+    - geoip.enterprise.continent.code
+    - geoip.enterprise.continent.names.en
     - geoip.enterprise.country.iso_code
     - geoip.enterprise.country.names.en
+    - geoip.enterprise.country.confidence
+    - geoip.enterprise.country.is_in_european_union
+    - geoip.enterprise.subdivisions.most_specific.iso_code
+    - geoip.enterprise.subdivisions.most_specific.names.en
+    - geoip.enterprise.subdivisions.most_specific.confidence
     - geoip.enterprise.city.names.en
+    - geoip.enterprise.city.confidence
+    - geoip.enterprise.postal.code
+    - geoip.enterprise.postal.confidence
     - geoip.enterprise.location.latitude
     - geoip.enterprise.location.longitude
+    - geoip.enterprise.location.accuracy_radius
+    - geoip.enterprise.location.time_zone
+    - geoip.enterprise.registered_country.iso_code
+    - geoip.enterprise.registered_country.names.en
+    - geoip.enterprise.registered_country.is_in_european_union
+    - geoip.enterprise.represented_country.iso_code
+    - geoip.enterprise.represented_country.names.en
+    - geoip.enterprise.represented_country.is_in_european_union
+    - geoip.enterprise.represented_country.type
+    - geoip.enterprise.traits.autonomous_system_number
+    - geoip.enterprise.traits.autonomous_system_organization
+    - geoip.enterprise.traits.isp
+    - geoip.enterprise.traits.organization
+    - geoip.enterprise.traits.mobile_country_code
+    - geoip.enterprise.traits.mobile_network_code
+    - geoip.enterprise.traits.connection_type
+    - geoip.enterprise.traits.domain
+    - geoip.enterprise.traits.user_type
+    - geoip.enterprise.traits.is_anycast
 
     # GeoIP2 ISP
     - geoip.isp.autonomous_system_number
@@ -123,6 +188,15 @@ web:
         - label: Country
           checked: true
           data: geoip.country.country.names.en
+        - label: EU Member
+          checked: true
+          data: geoip.country.country.is_in_european_union
+        - label: Reg. Country
+          checked: true
+          data: geoip.country.registered_country.names.en
+        - label: Anycast
+          checked: true
+          data: geoip.country.traits.is_anycast
 
     - name: City
       items:
@@ -135,6 +209,15 @@ web:
         - label: Country
           checked: true
           data: geoip.city.country.names.en
+        - label: EU Member
+          checked: true
+          data: geoip.city.country.is_in_european_union
+        - label: Subdivision Code
+          checked: true
+          data: geoip.city.subdivisions.most_specific.iso_code
+        - label: Subdivision
+          checked: true
+          data: geoip.city.subdivisions.most_specific.names.en
         - label: City
           checked: true
           data: geoip.city.city.names.en
@@ -147,6 +230,18 @@ web:
         - label: Longitude
           checked: true
           data: geoip.city.location.longitude
+        - label: Accuracy Radius (km)
+          checked: true
+          data: geoip.city.location.accuracy_radius
+        - label: Time Zone
+          checked: true
+          data: geoip.city.location.time_zone
+        - label: Reg. Country
+          checked: true
+          data: geoip.city.registered_country.names.en
+        - label: Anycast
+          checked: true
+          data: geoip.city.traits.is_anycast
 
     - name: Anonymous IP
       items:
@@ -169,6 +264,36 @@ web:
         checked: true
         data: geoip.anonymous_ip.is_tor_exit_node
 
+    - name: Anonymous Plus
+      items:
+      - label: Anonymous
+        checked: true
+        data: geoip.anonymous_plus.is_anonymous
+      - label: Anonymous VPN
+        checked: true
+        data: geoip.anonymous_plus.is_anonymous_vpn
+      - label: Hosting Provider
+        checked: true
+        data: geoip.anonymous_plus.is_hosting_provider
+      - label: Public Proxy
+        checked: true
+        data: geoip.anonymous_plus.is_public_proxy
+      - label: Residential Proxy
+        checked: true
+        data: geoip.anonymous_plus.is_residential_proxy
+      - label: Tor Exit Node
+        checked: true
+        data: geoip.anonymous_plus.is_tor_exit_node
+      - label: Anonymizer Confidence
+        checked: true
+        data: geoip.anonymous_plus.anonymizer_confidence
+      - label: Network Last Seen
+        checked: true
+        data: geoip.anonymous_plus.network_last_seen
+      - label: Provider Name
+        checked: true
+        data: geoip.anonymous_plus.provider_name
+
     - name: Connection Type
       items:
       - label: Connection Type
@@ -183,24 +308,87 @@ web:
 
     - name: Enterprise
       items:
+      - label: Continent
+        checked: true
+        data: geoip.enterprise.continent.names.en
       - label: Country Code
         checked: true
         data: geoip.enterprise.country.iso_code
       - label: Country
         checked: true
-        data: geoip.enterprise.country.name
+        data: geoip.enterprise.country.names.en
+      - label: Country Confidence
+        checked: true
+        data: geoip.enterprise.country.confidence
+      - label: EU Member
+        checked: true
+        data: geoip.enterprise.country.is_in_european_union
+      - label: Subdivision Code
+        checked: true
+        data: geoip.enterprise.subdivisions.most_specific.iso_code
+      - label: Subdivision
+        checked: true
+        data: geoip.enterprise.subdivisions.most_specific.names.en
+      - label: Subdivision Confidence
+        checked: true
+        data: geoip.enterprise.subdivisions.most_specific.confidence
       - label: City
         checked: true
-        data: geoip.enterprise.city.name
+        data: geoip.enterprise.city.names.en
+      - label: City Confidence
+        checked: true
+        data: geoip.enterprise.city.confidence
       - label: Postal Code
         checked: true
         data: geoip.enterprise.postal.code
+      - label: Postal Code Confidence
+        checked: true
+        data: geoip.enterprise.postal.confidence
       - label: Latitude
         checked: true
         data: geoip.enterprise.location.latitude
       - label: Longitude
         checked: true
         data: geoip.enterprise.location.longitude
+      - label: Accuracy Radius (km)
+        checked: true
+        data: geoip.enterprise.location.accuracy_radius
+      - label: Time Zone
+        checked: true
+        data: geoip.enterprise.location.time_zone
+      - label: Reg. Country
+        checked: true
+        data: geoip.enterprise.registered_country.names.en
+      - label: AS Number
+        checked: true
+        data: geoip.enterprise.traits.autonomous_system_number
+      - label: AS Org.
+        checked: true
+        data: geoip.enterprise.traits.autonomous_system_organization
+      - label: ISP
+        checked: true
+        data: geoip.enterprise.traits.isp
+      - label: Org.
+        checked: true
+        data: geoip.enterprise.traits.organization
+      - label: Mobile Country Code
+        checked: true
+        data: geoip.enterprise.traits.mobile_country_code
+      - label: Mobile Network Code
+        checked: true
+        data: geoip.enterprise.traits.mobile_network_code
+      - label: Connection Type
+        checked: true
+        data: geoip.enterprise.traits.connection_type
+      - label: Domain
+        checked: true
+        data: geoip.enterprise.traits.domain
+      - label: User Type
+        checked: true
+        data: geoip.enterprise.traits.user_type
+      - label: Anycast
+        checked: true
+        data: geoip.enterprise.traits.is_anycast
 
     - name: ISP
       items:

@@ -21,6 +21,7 @@ GEOIP_DB_NAMES = (
     "city",
     "country",
     "anonymous_ip",
+    "anonymous_plus",
     "asn",
     "connection_type",
     "domain",
