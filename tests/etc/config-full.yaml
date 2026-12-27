@@ -179,9 +179,6 @@ web:
 
     - name: Country
       items:
-        - label: Continent Code
-          checked: true
-          data: geoip.country.continent.code
         - label: Continent
           checked: true
           data: geoip.country.continent.names.en
@@ -194,36 +191,15 @@ web:
         - label: EU Member
           checked: true
           data: geoip.country.country.is_in_european_union
-        - label: Registered Country Code
-          checked: true
-          data: geoip.country.registered_country.iso_code
-        - label: Registered Country
+        - label: Reg. Country
           checked: true
           data: geoip.country.registered_country.names.en
-        - label: Registered Country EU Member
-          checked: true
-          data: geoip.country.registered_country.is_in_european_union
-        - label: Represented Country Code
-          checked: true
-          data: geoip.country.represented_country.iso_code
-        - label: Represented Country
-          checked: true
-          data: geoip.country.represented_country.names.en
-        - label: Represented Country EU Member
-          checked: true
-          data: geoip.country.represented_country.is_in_european_union
-        - label: Represented Country Type
-          checked: true
-          data: geoip.country.represented_country.type
         - label: Anycast
           checked: true
           data: geoip.country.traits.is_anycast
 
     - name: City
       items:
-        - label: Continent Code
-          checked: true
-          data: geoip.city.continent.code
         - label: Continent
           checked: true
           data: geoip.city.continent.names.en
@@ -260,27 +236,9 @@ web:
         - label: Time Zone
           checked: true
           data: geoip.city.location.time_zone
-        - label: Registered Country Code
-          checked: true
-          data: geoip.city.registered_country.iso_code
-        - label: Registered Country
+        - label: Reg. Country
           checked: true
           data: geoip.city.registered_country.names.en
-        - label: Registered Country EU Member
-          checked: true
-          data: geoip.city.registered_country.is_in_european_union
-        - label: Represented Country Code
-          checked: true
-          data: geoip.city.represented_country.iso_code
-        - label: Represented Country
-          checked: true
-          data: geoip.city.represented_country.names.en
-        - label: Represented Country EU Member
-          checked: true
-          data: geoip.city.represented_country.is_in_european_union
-        - label: Represented Country Type
-          checked: true
-          data: geoip.city.represented_country.type
         - label: Anycast
           checked: true
           data: geoip.city.traits.is_anycast
@@ -350,9 +308,6 @@ web:
 
     - name: Enterprise
       items:
-      - label: Continent Code
-        checked: true
-        data: geoip.enterprise.continent.code
       - label: Continent
         checked: true
         data: geoip.enterprise.continent.names.en
@@ -401,27 +356,9 @@ web:
       - label: Time Zone
         checked: true
         data: geoip.enterprise.location.time_zone
-      - label: Registered Country Code
-        checked: true
-        data: geoip.enterprise.registered_country.iso_code
-      - label: Registered Country
+      - label: Reg. Country
         checked: true
         data: geoip.enterprise.registered_country.names.en
-      - label: Registered Country EU Member
-        checked: true
-        data: geoip.enterprise.registered_country.is_in_european_union
-      - label: Represented Country Code
-        checked: true
-        data: geoip.enterprise.represented_country.iso_code
-      - label: Represented Country
-        checked: true
-        data: geoip.enterprise.represented_country.names.en
-      - label: Represented Country EU Member
-        checked: true
-        data: geoip.enterprise.represented_country.is_in_european_union
-      - label: Represented Country Type
-        checked: true
-        data: geoip.enterprise.represented_country.type
       - label: AS Number
         checked: true
         data: geoip.enterprise.traits.autonomous_system_number

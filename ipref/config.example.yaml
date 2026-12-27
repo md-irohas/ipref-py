@@ -204,6 +204,12 @@ web:
   title: ipref
 
   # Search checkboxes.
+  # Only commonly used items are listed here. To add another one, pick a key from
+  # 'output.columns' above and add an entry to the 'items' list of a category:
+  #
+  #   - label: Represented Country                         # Text on the form
+  #     checked: false                                     # Checked by default?
+  #     data: geoip.city.represented_country.names.en      # Key in output.columns
   search:
     - name: Meta  # Category name
       items:      # List of checkboxes
@@ -225,9 +231,6 @@ web:
 
     # - name: Country
     #   items:
-    #     - label: Continent Code
-    #       checked: false
-    #       data: geoip.country.continent.code
     #     - label: Continent
     #       checked: false
     #       data: geoip.country.continent.names.en
@@ -240,36 +243,15 @@ web:
     #     - label: EU Member
     #       checked: false
     #       data: geoip.country.country.is_in_european_union
-    #     - label: Registered Country Code
-    #       checked: false
-    #       data: geoip.country.registered_country.iso_code
-    #     - label: Registered Country
+    #     - label: Reg. Country
     #       checked: false
     #       data: geoip.country.registered_country.names.en
-    #     - label: Registered Country EU Member
-    #       checked: false
-    #       data: geoip.country.registered_country.is_in_european_union
-    #     - label: Represented Country Code
-    #       checked: false
-    #       data: geoip.country.represented_country.iso_code
-    #     - label: Represented Country
-    #       checked: false
-    #       data: geoip.country.represented_country.names.en
-    #     - label: Represented Country EU Member
-    #       checked: false
-    #       data: geoip.country.represented_country.is_in_european_union
-    #     - label: Represented Country Type
-    #       checked: false
-    #       data: geoip.country.represented_country.type
     #     - label: Anycast
     #       checked: false
     #       data: geoip.country.traits.is_anycast
 
     - name: City
       items:
-        # - label: Continent Code
-        #   checked: false
-        #   data: geoip.city.continent.code
         - label: Continent
           checked: false
           data: geoip.city.continent.names.en
@@ -306,27 +288,9 @@ web:
         # - label: Time Zone
         #   checked: false
         #   data: geoip.city.location.time_zone
-        # - label: Registered Country Code
-        #   checked: false
-        #   data: geoip.city.registered_country.iso_code
-        # - label: Registered Country
+        # - label: Reg. Country
         #   checked: false
         #   data: geoip.city.registered_country.names.en
-        # - label: Registered Country EU Member
-        #   checked: false
-        #   data: geoip.city.registered_country.is_in_european_union
-        # - label: Represented Country Code
-        #   checked: false
-        #   data: geoip.city.represented_country.iso_code
-        # - label: Represented Country
-        #   checked: false
-        #   data: geoip.city.represented_country.names.en
-        # - label: Represented Country EU Member
-        #   checked: false
-        #   data: geoip.city.represented_country.is_in_european_union
-        # - label: Represented Country Type
-        #   checked: false
-        #   data: geoip.city.represented_country.type
         # - label: Anycast
         #   checked: false
         #   data: geoip.city.traits.is_anycast
@@ -396,9 +360,6 @@ web:
 
     # - name: Enterprise
     #   items:
-    #   - label: Continent Code
-    #     checked: false
-    #     data: geoip.enterprise.continent.code
     #   - label: Continent
     #     checked: false
     #     data: geoip.enterprise.continent.names.en
@@ -447,27 +408,9 @@ web:
     #   - label: Time Zone
     #     checked: false
     #     data: geoip.enterprise.location.time_zone
-    #   - label: Registered Country Code
-    #     checked: false
-    #     data: geoip.enterprise.registered_country.iso_code
-    #   - label: Registered Country
+    #   - label: Reg. Country
     #     checked: false
     #     data: geoip.enterprise.registered_country.names.en
-    #   - label: Registered Country EU Member
-    #     checked: false
-    #     data: geoip.enterprise.registered_country.is_in_european_union
-    #   - label: Represented Country Code
-    #     checked: false
-    #     data: geoip.enterprise.represented_country.iso_code
-    #   - label: Represented Country
-    #     checked: false
-    #     data: geoip.enterprise.represented_country.names.en
-    #   - label: Represented Country EU Member
-    #     checked: false
-    #     data: geoip.enterprise.represented_country.is_in_european_union
-    #   - label: Represented Country Type
-    #     checked: false
-    #     data: geoip.enterprise.represented_country.type
     #   - label: AS Number
     #     checked: false
     #     data: geoip.enterprise.traits.autonomous_system_number

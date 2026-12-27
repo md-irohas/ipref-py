@@ -49,15 +49,12 @@
               <th class="text-end">{{ data["name"] }}</td>
               <td>
                 {% for item in data["items"] %}
-                  {% if item["data"] == "dns.reverse_name" %}
-                    {% set dns_rlookup_disabled = not ipref_conf["dns"]["reverse_name"]["enabled"] %}
-                    <input type="checkbox" id="{{ item["data"] }}" name="{{ item["data"] }}"{% if (request.method == "POST" and request.form[item["data"]] == "on") or (request.method == "GET" and item["checked"]) %} checked{% endif %}{% if dns_rlookup_disabled %} disabled{% endif %}>
-                  {# TODO: change font color based on the 'disabled' #}
-                  {{ item["label"] }} {% if dns_rlookup_disabled %}(disabled by admin){% endif %}
-                  {% else %}
-                  <input class="form-check-input" type="checkbox" id="{{ item["data"] }}" name="{{ item["data"] }}"{% if (request.method == "POST" and request.form[item["data"]] == "on") or (request.method == "GET" and item["checked"]) %} checked{% endif %}>
-                  <label class="form-check-label" for="{{ item["data"] }}">{{ item["label"] }}</label>
-                  {% endif %}
+                  {% set disabled = item["data"] == "dns.reverse_name" and not ipref_conf["dns"]["reverse_name"]["enabled"] %}
+                  {# Keep each checkbox and its label on the same line. #}
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="{{ item["data"] }}" name="{{ item["data"] }}"{% if (request.method == "POST" and request.form[item["data"]] == "on") or (request.method == "GET" and item["checked"]) %} checked{% endif %}{% if disabled %} disabled{% endif %}>
+                    <label class="form-check-label" for="{{ item["data"] }}">{{ item["label"] }}{% if disabled %} (disabled by admin){% endif %}</label>
+                  </div>
                 {% endfor %}
               </td>
             </tr>
