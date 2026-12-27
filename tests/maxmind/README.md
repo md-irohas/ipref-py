@@ -6,6 +6,7 @@ The following MaxMind DB files are copied from the `test-data` directory of
 - Source commit: [`a8e055a`](https://github.com/maxmind/MaxMind-DB/tree/a8e055abd49b91043f32f2494c39ebfbf0b54d08/test-data)
   (copied on 2026-12-18; database build date: 2026-10-22)
 - Files:
+    - GeoIP-Anonymous-Plus-Test.mmdb
     - GeoIP2-Anonymous-IP-Test.mmdb
     - GeoIP2-City-Test.mmdb
     - GeoIP2-Connection-Type-Test.mmdb

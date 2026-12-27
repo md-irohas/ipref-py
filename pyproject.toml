@@ -34,7 +34,7 @@ classifiers = [
 ]
 dependencies = [
 	"dnspython",
-	"geoip2",
+	"geoip2>=5.1.0",
 	"pyyaml",
 ]
 

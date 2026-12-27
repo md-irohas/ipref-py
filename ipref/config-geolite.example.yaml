@@ -44,18 +44,40 @@ output:
     # - dns.reverse_name
 
     # GeoIP2 Country / GeoLite Country
+    # - geoip.country.continent.code
     # - geoip.country.continent.names.en
     # - geoip.country.country.iso_code
     # - geoip.country.country.names.en
+    # - geoip.country.country.is_in_european_union
+    # - geoip.country.registered_country.iso_code
+    # - geoip.country.registered_country.names.en
+    # - geoip.country.registered_country.is_in_european_union
+    # - geoip.country.represented_country.iso_code
+    # - geoip.country.represented_country.names.en
+    # - geoip.country.represented_country.is_in_european_union
+    # - geoip.country.represented_country.type
 
     # GeoIP2 City / GeoLite City
+    # - geoip.city.continent.code
     - geoip.city.continent.names.en
     - geoip.city.country.iso_code
     - geoip.city.country.names.en
+    # - geoip.city.country.is_in_european_union
+    # - geoip.city.subdivisions.most_specific.iso_code
+    - geoip.city.subdivisions.most_specific.names.en
     - geoip.city.city.names.en
     - geoip.city.postal.code
     - geoip.city.location.latitude
     - geoip.city.location.longitude
+    # - geoip.city.location.accuracy_radius
+    # - geoip.city.location.time_zone
+    # - geoip.city.registered_country.iso_code
+    # - geoip.city.registered_country.names.en
+    # - geoip.city.registered_country.is_in_european_union
+    # - geoip.city.represented_country.iso_code
+    # - geoip.city.represented_country.names.en
+    # - geoip.city.represented_country.is_in_european_union
+    # - geoip.city.represented_country.type
 
     # GeoLite ASN
     - geoip.asn.autonomous_system_number
@@ -91,6 +113,9 @@ web:
 
     # - name: Country
     #   items:
+    #     - label: Continent Code
+    #       checked: false
+    #       data: geoip.country.continent.code
     #     - label: Continent
     #       checked: false
     #       data: geoip.country.continent.names.en
@@ -100,9 +125,36 @@ web:
     #     - label: Country
     #       checked: true
     #       data: geoip.country.country.names.en
+    #     - label: EU Member
+    #       checked: false
+    #       data: geoip.country.country.is_in_european_union
+    #     - label: Registered Country Code
+    #       checked: false
+    #       data: geoip.country.registered_country.iso_code
+    #     - label: Registered Country
+    #       checked: false
+    #       data: geoip.country.registered_country.names.en
+    #     - label: Registered Country EU Member
+    #       checked: false
+    #       data: geoip.country.registered_country.is_in_european_union
+    #     - label: Represented Country Code
+    #       checked: false
+    #       data: geoip.country.represented_country.iso_code
+    #     - label: Represented Country
+    #       checked: false
+    #       data: geoip.country.represented_country.names.en
+    #     - label: Represented Country EU Member
+    #       checked: false
+    #       data: geoip.country.represented_country.is_in_european_union
+    #     - label: Represented Country Type
+    #       checked: false
+    #       data: geoip.country.represented_country.type
 
     - name: City
       items:
+        # - label: Continent Code
+        #   checked: false
+        #   data: geoip.city.continent.code
         - label: Continent
           checked: false
           data: geoip.city.continent.names.en
@@ -112,6 +164,15 @@ web:
         - label: Country
           checked: true
           data: geoip.city.country.names.en
+        # - label: EU Member
+        #   checked: false
+        #   data: geoip.city.country.is_in_european_union
+        # - label: Subdivision Code
+        #   checked: false
+        #   data: geoip.city.subdivisions.most_specific.iso_code
+        - label: Subdivision
+          checked: false
+          data: geoip.city.subdivisions.most_specific.names.en
         - label: City
           checked: true
           data: geoip.city.city.names.en
@@ -124,6 +185,33 @@ web:
         - label: Longitude
           checked: false
           data: geoip.city.location.longitude
+        # - label: Accuracy Radius (km)
+        #   checked: false
+        #   data: geoip.city.location.accuracy_radius
+        # - label: Time Zone
+        #   checked: false
+        #   data: geoip.city.location.time_zone
+        # - label: Registered Country Code
+        #   checked: false
+        #   data: geoip.city.registered_country.iso_code
+        # - label: Registered Country
+        #   checked: false
+        #   data: geoip.city.registered_country.names.en
+        # - label: Registered Country EU Member
+        #   checked: false
+        #   data: geoip.city.registered_country.is_in_european_union
+        # - label: Represented Country Code
+        #   checked: false
+        #   data: geoip.city.represented_country.iso_code
+        # - label: Represented Country
+        #   checked: false
+        #   data: geoip.city.represented_country.names.en
+        # - label: Represented Country EU Member
+        #   checked: false
+        #   data: geoip.city.represented_country.is_in_european_union
+        # - label: Represented Country Type
+        #   checked: false
+        #   data: geoip.city.represented_country.type
 
     - name: ASN
       items:
