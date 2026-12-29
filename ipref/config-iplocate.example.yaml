@@ -1,0 +1,124 @@
+############################################################################
+# 'ipref' and 'ipref-web' configuration template file for IPLocate
+#
+#   See config.example.yaml for full documentation.
+#
+############################################################################
+
+version: 2
+
+############################################################################
+# DNS lookups [CLI/WEB]
+############################################################################
+dns:
+  reverse_name:
+    enabled: false
+    timeout: 5
+    num_workers: 10
+    nameservers: null
+    # nameservers:
+    #   - "8.8.8.8"
+    #   - "8.8.4.4"
+
+############################################################################
+# IPLocate's free databases [CLI/WEB]
+############################################################################
+iplocate:
+  dbs:
+    country: /path/to/ip-to-country.mmdb
+    asn: /path/to/ip-to-asn.mmdb
+
+############################################################################
+# Output [CLI]
+############################################################################
+output:
+  # [csv/tsv] List of output columns.
+  columns:
+    # Meta
+    - meta.raw_input
+    # - meta.ip_address
+    - meta.ip_address_types
+
+    # DNS
+    # - dns.reverse_name
+
+    # IPLocate IP to Country
+    # - iplocate.country.continent_code
+    - iplocate.country.country_code
+    - iplocate.country.country_name
+
+    # IPLocate IP to ASN
+    - iplocate.asn.asn
+    # - iplocate.asn.name
+    - iplocate.asn.org
+    # - iplocate.asn.domain
+    # - iplocate.asn.country_code
+    # - iplocate.asn.network
+
+
+############################################################################
+# Web
+############################################################################
+web:
+  # Web title.
+  title: ipref
+
+  # Search checkboxes.
+  search:
+    - name: Meta
+      items:
+        - label: Input
+          checked: true
+          data: meta.raw_input
+        - label: IP Addr.
+          checked: false
+          data: meta.ip_address
+        - label: IP Types
+          checked: true
+          data: meta.ip_address_types
+
+    # - name: DNS
+    #   items:
+    #     - label: Reverse Name
+    #       checked: false
+    #       data: dns.reverse_name
+
+    - name: Country
+      items:
+        - label: Continent Code
+          checked: false
+          data: iplocate.country.continent_code
+        - label: Country Code
+          checked: true
+          data: iplocate.country.country_code
+        - label: Country
+          checked: true
+          data: iplocate.country.country_name
+
+    - name: ASN
+      items:
+        - label: AS Number
+          checked: true
+          data: iplocate.asn.asn
+        - label: AS Name
+          checked: false
+          data: iplocate.asn.name
+        - label: AS Org.
+          checked: true
+          data: iplocate.asn.org
+        - label: Domain
+          checked: false
+          data: iplocate.asn.domain
+        - label: AS Country Code
+          checked: false
+          data: iplocate.asn.country_code
+        - label: Network
+          checked: false
+          data: iplocate.asn.network
+
+    # The following items are special flags [v2-]
+    - name: Misc
+      items:
+        - label: Include National Flags in Country Code
+          checked: true
+          data: misc.include_national_flags

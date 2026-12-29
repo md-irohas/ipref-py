@@ -16,6 +16,7 @@ DEFAULT_CONFIG = {
         }
     },
     "geoip": {"dbs": {}},
+    "iplocate": {"dbs": {}},
     "output": {
         "columns": [
             "meta.raw_input",

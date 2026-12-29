@@ -26,6 +26,13 @@ geoip:
     # asn: tests/maxmind/GeoLite2-ASN-Test.mmdb
 
 ############################################################################
+# IPLocate's free databases [CLI/WEB]
+############################################################################
+# Declared empty, because web.py keeps the sections loaded by earlier tests.
+iplocate:
+  dbs: {}
+
+############################################################################
 # Output [CLI]
 ############################################################################
 output:

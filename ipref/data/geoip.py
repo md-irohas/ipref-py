@@ -14,7 +14,7 @@ class GeoIPDB:
     @classmethod
     def instance(cls):
         if cls._instance is None:
-            cls._instance = GeoIPDB()
+            cls._instance = cls()
         return cls._instance
 
     def __init__(self, **kwargs):
@@ -47,12 +47,15 @@ class GeoIPDB:
         self._dbpaths.clear()
         self._dbs.clear()
 
+    def _open(self, dbpath):
+        return Reader(dbpath, mode=MODE_MEMORY)
+
     def reload_dbs(self):
         self._close_dbs()
 
         for dbname, dbpath in self._dbpaths.items():
-            log.info("load GeoIP2 database: %s: %s", dbname, dbpath)
-            self._dbs[dbname] = Reader(dbpath, mode=MODE_MEMORY)
+            log.info("load database: %s: %s", dbname, dbpath)
+            self._dbs[dbname] = self._open(dbpath)
 
     def has_db(self, dbname):
         return dbname in self._dbs

@@ -59,7 +59,9 @@ markupsafe==3.0.4
     #   jinja2
     #   werkzeug
 maxminddb==3.3.0
-    # via geoip2
+    # via
+    #   geoip2
+    #   ipref
 multidict==7.1.0 ; python_full_version < '3.11'
     # via
     #   aiohttp

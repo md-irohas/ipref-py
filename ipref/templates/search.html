@@ -84,7 +84,7 @@
   {% for result in results %}
     <tr>
     {% for column in columns %}
-      {% if include_national_flags and column.endswith(".country.iso_code") %}
+      {% if include_national_flags and column.endswith((".country.iso_code", ".country_code")) %}
       <td class="text-center">{{ escape_column(get_dot_item(result, column)) }}{{ " " + make_flag(get_dot_item(result, column)) }}</td>
       {% else %}
       <td class="text-center">{{ escape_column(get_dot_item(result, column)) }}</td>
@@ -103,6 +103,10 @@
   <div class="col-8 mx-auto m-3">
 
     <footer class="p-3 border-top text-center text-muted">
+    {% if data_providers %}
+    IP address data powered by
+    {% for name, url in data_providers %}<a href="{{ url }}">{{ name }}</a>{% if not loop.last %} and {% endif %}{% endfor %}<br>
+    {% endif %}
     © 2023, mkt. (ipref v{{ version }})
     </footer>
 

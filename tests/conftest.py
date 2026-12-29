@@ -5,6 +5,7 @@ import pytest
 from ipref.config import Config
 from ipref.data.dns import get_nameservers, set_nameservers
 from ipref.data.geoip import GeoIPDB
+from ipref.data.iplocate import IPLocateDB
 from ipref.web import create_app
 
 TEST_IP_LIST = [
@@ -26,7 +27,7 @@ TEST_CONFIG_FULL = "tests/etc/config-full.yaml"
 
 @pytest.fixture(autouse=True)
 def reset_global_state():
-    # ipref keeps DNS nameservers and GeoIP DBs in module-level singletons,
+    # ipref keeps DNS nameservers and the DBs in module-level singletons,
     # so changes made by one test would otherwise leak into the next.
     nameservers = get_nameservers()
 
@@ -34,6 +35,7 @@ def reset_global_state():
 
     set_nameservers(nameservers)
     GeoIPDB.instance().clear_dbs()
+    IPLocateDB.instance().clear_dbs()
 
 
 @pytest.fixture
