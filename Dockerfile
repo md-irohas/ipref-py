@@ -12,6 +12,8 @@
 #     docker build -t ipref .
 #     docker run --rm -p 8000:8000 ipref   # open http://127.0.0.1:8000/
 #
+#   For a demo with IPLocate's free databases, see Dockerfile.iplocate.
+#
 #   NOTE: the bundled databases are MaxMind's small SAMPLE data for testing
 #   only. For real look-ups, mount your own config and databases and point
 #   IPREF_CONF at the config:
