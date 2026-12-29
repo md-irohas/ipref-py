@@ -113,6 +113,15 @@ def test_web_search_get_shows_version(client):
     assert f"v{__version__}" in res.text
 
 
+def test_web_search_get_shows_theme_switcher(client):
+    res = client.get("/search")
+    for theme in ("system", "light", "dark"):
+        assert f'data-theme-value="{theme}"' in res.text
+    assert 'src="/static/js/theme.js"' in res.text
+    with client.get("/static/js/theme.js") as script:
+        assert script.status_code == 200
+
+
 MAXMIND = ("MaxMind", "https://www.maxmind.com")
 IPLOCATE = ("IPLocate.io", "https://iplocate.io")
 
