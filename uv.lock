@@ -926,6 +926,7 @@ dependencies = [
     { name = "dnspython", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "dnspython", version = "2.9.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "geoip2" },
+    { name = "maxminddb" },
     { name = "pyyaml" },
 ]
 
@@ -952,6 +953,7 @@ requires-dist = [
     { name = "flask", marker = "extra == 'web'" },
     { name = "geoip2", specifier = ">=5.1.0" },
     { name = "gunicorn", marker = "extra == 'web'" },
+    { name = "maxminddb" },
     { name = "pyyaml" },
 ]
 provides-extras = ["web"]

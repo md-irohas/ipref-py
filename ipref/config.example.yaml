@@ -39,6 +39,9 @@ dns:
 # MaxMind's GeoIP databases [CLI/WEB]
 # 
 #   This section includes configurations for MaxMind's GeoIP databases.
+#   GeoLite databases require attribution to MaxMind, and GeoIP2 databases
+#   restrict sharing the data with third parties. The web interface links to
+#   MaxMind in the footer. See README.md for details.
 #
 ############################################################################
 geoip:
@@ -62,6 +65,20 @@ geoip:
     isp: tests/maxmind/GeoIP2-ISP-Test.mmdb
 
 ############################################################################
+# IPLocate's free databases [CLI/WEB]
+#
+#   This section includes configurations for IPLocate's free databases.
+#   Its paid databases are not supported. The free databases require
+#   attribution to IPLocate.io (CC BY-SA 4.0). The web interface links to it
+#   in the footer. See README.md for details.
+#
+############################################################################
+# iplocate:
+#   dbs:
+#     country: /path/to/ip-to-country.mmdb
+#     asn: /path/to/ip-to-asn.mmdb
+
+############################################################################
 # Output [CLI]
 #
 #   This section includes configurations for output.
@@ -80,6 +97,10 @@ output:
 
     # DNS
     # - dns.reverse_name
+
+    # ====================================================================
+    # MaxMind's GeoIP databases (geoip.*)
+    # ====================================================================
 
     # GeoIP2 Country / GeoLite Country
     # - geoip.country.continent.code
@@ -192,6 +213,23 @@ output:
     # - geoip.asn.autonomous_system_number
     # - geoip.asn.autonomous_system_organization
 
+    # ====================================================================
+    # IPLocate's free databases (iplocate.*)
+    # ====================================================================
+
+    # IPLocate IP to Country
+    # - iplocate.country.continent_code
+    # - iplocate.country.country_code
+    # - iplocate.country.country_name
+
+    # IPLocate IP to ASN
+    # - iplocate.asn.asn
+    # - iplocate.asn.name
+    # - iplocate.asn.org
+    # - iplocate.asn.domain
+    # - iplocate.asn.country_code
+    # - iplocate.asn.network
+
 
 ############################################################################
 # WEB
@@ -228,6 +266,10 @@ web:
     #     - label: Reverse Name
     #       checked: false
     #       data: dns.reverse_name
+
+    # ====================================================================
+    # MaxMind's GeoIP databases (geoip.*)
+    # ====================================================================
 
     # - name: Country
     #   items:
@@ -471,6 +513,47 @@ web:
     #   - label: AS Org.
     #     checked: true
     #     data: geoip.asn.autonomous_system_organization
+
+    # ====================================================================
+    # IPLocate's free databases (iplocate.*)
+    # ====================================================================
+
+    # - name: IPLocate Country
+    #   items:
+    #   - label: Continent Code
+    #     checked: false
+    #     data: iplocate.country.continent_code
+    #   - label: Country Code
+    #     checked: false
+    #     data: iplocate.country.country_code
+    #   - label: Country
+    #     checked: false
+    #     data: iplocate.country.country_name
+
+    # - name: IPLocate ASN
+    #   items:
+    #   - label: AS Number
+    #     checked: false
+    #     data: iplocate.asn.asn
+    #   - label: AS Name
+    #     checked: false
+    #     data: iplocate.asn.name
+    #   - label: AS Org.
+    #     checked: false
+    #     data: iplocate.asn.org
+    #   - label: Domain
+    #     checked: false
+    #     data: iplocate.asn.domain
+    #   - label: AS Country Code
+    #     checked: false
+    #     data: iplocate.asn.country_code
+    #   - label: Network
+    #     checked: false
+    #     data: iplocate.asn.network
+
+    # ====================================================================
+    # Others
+    # ====================================================================
 
     # The following items are special flags [v2-]
     - name: Misc

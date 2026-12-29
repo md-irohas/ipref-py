@@ -6,6 +6,7 @@ import pytest
 
 from ipref.config import Config
 from ipref.data.geoip import GeoIPDB
+from ipref.data.iplocate import IPLocateDB
 from ipref.lookup import (
     INPUT_TYPES,
     OUTPUT_FORMATS,
@@ -232,6 +233,35 @@ def test_runner_dump(runner, results, ips):
 
     with pytest.raises(ValueError):
         runner.dump(results, output_format="not-supported")
+
+
+def test_runner__lookup_iplocate_dbs(config):
+    IPLocateDB.instance().setup_dbs(country="tests/iplocate/ip-to-country-test.mmdb")
+
+    results = Runner(config).lookup(["192.0.2.1", "203.0.113.1", "not-ip"], skip_dns_lookup_reverse_name=True)
+
+    assert [result["iplocate.country.country_code"] for result in results] == ["JP", None, None]
+    # asn is not configured.
+    assert [result.to_dict()["iplocate"]["asn"] for result in results] == [None, None, None]
+
+
+def test_run_with_iplocate():
+    fp = io.StringIO()
+    columns = ["meta.raw_input", "iplocate.country.country_name", "iplocate.asn.asn", "iplocate.asn.org"]
+    run(
+        ["192.0.2.1", "2001:db8::1"],
+        config_file=TEST_CONFIG_FULL,
+        fp=fp,
+        output_format="csv",
+        csv_columns=columns,
+        csv_include_header=False,
+        csv_escape_comma=True,
+    )
+
+    assert fp.getvalue().splitlines() == [
+        "192.0.2.1,Japan,64496,Example<comma> Inc.",
+        "2001:db8::1,United States,64497,Example Org",
+    ]
 
 
 def test_parse_input_data(capsys, monkeypatch):
