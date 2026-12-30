@@ -65,8 +65,14 @@ extend-exclude = [
 ]
 
 [tool.ruff.lint]
-# E/W: pycodestyle, F: Pyflakes, I: isort, UP: pyupgrade, B: flake8-bugbear, G: flake8-logging-format
-select = ["E", "W", "F", "I", "UP", "B", "G"]
+# E/W: pycodestyle, F: Pyflakes, I: isort, UP: pyupgrade, B: flake8-bugbear, G: flake8-logging-format, ANN: flake8-annotations
+select = ["E", "W", "F", "I", "UP", "B", "G", "ANN"]
+# NOTE: Any is used on purpose where a value has no single type, such as database records.
+ignore = ["ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+# NOTE: Type hints are required only in the package.
+"tests/**" = ["ANN"]
 
 # NOTE: ty's `exclude` is additive - it is applied on top of ty's own defaults
 # rather than replacing them, so listing these does not lose `dist/` etc.

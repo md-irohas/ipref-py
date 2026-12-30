@@ -1,3 +1,4 @@
+import argparse
 import logging
 from logging import Formatter, StreamHandler
 
@@ -7,7 +8,7 @@ from .lookup import INPUT_TYPES, OUTPUT_FORMATS, run
 LOG_FORMAT = "[%(asctime)s]: %(levelname)s: %(name)s: %(message)s"
 
 
-def setup_logger(level=logging.INFO):
+def setup_logger(level: int = logging.INFO) -> None:
     stream_logger = StreamHandler()
     stream_logger.setLevel(level)
     stream_logger.setFormatter(Formatter(LOG_FORMAT))
@@ -16,9 +17,7 @@ def setup_logger(level=logging.INFO):
     logger.addHandler(stream_logger)
 
 
-def parse_args():
-    import argparse
-
+def parse_args() -> argparse.Namespace:
     # fmt: off
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("-v", "--version", action="version", version=__version__, help="show version and exit.")
@@ -35,7 +34,7 @@ def parse_args():
     return parser.parse_args()
 
 
-def main():
+def main() -> None:
     args = parse_args()
 
     if args.debug:
