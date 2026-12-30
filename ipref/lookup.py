@@ -11,6 +11,7 @@ from . import __version__
 from .config import Config
 from .data.dns import dns_reverse_lookups, get_nameservers, set_nameservers
 from .data.geoip import GeoIPDB
+from .data.ipinfo import IPinfoDB
 from .data.iplocate import IPLocateDB
 from .util import get_dot_item, ip_address_types, is_in, split_data
 
@@ -39,9 +40,17 @@ IPLOCATE_DB_NAMES = (
     "asn",
 )
 
+# Names of IPinfo's free databases, used as a config key (ipinfo.dbs.<name>)
+# and a `Result.ipinfo` attribute.
+IPINFO_DB_NAMES = (
+    "country_asn",
+    "lite",
+)
+
 log = logging.getLogger(__name__)
 geoip_db = GeoIPDB.instance()
 iplocate_db = IPLocateDB.instance()
+ipinfo_db = IPinfoDB.instance()
 
 
 def is_valid_input_type(s: str) -> bool:
@@ -103,6 +112,9 @@ class Result:
         # IPLocate
         self.iplocate = SimpleNamespace(**{dbname: None for dbname in IPLOCATE_DB_NAMES})
 
+        # IPinfo
+        self.ipinfo = SimpleNamespace(**{dbname: None for dbname in IPINFO_DB_NAMES})
+
     @property
     def ip(self) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
         return self.meta.ip_address
@@ -126,6 +138,7 @@ class Result:
             },
             "geoip": {dbname: _get_geoip_raw_data(getattr(self.geoip, dbname)) for dbname in GEOIP_DB_NAMES},
             "iplocate": {dbname: getattr(self.iplocate, dbname) for dbname in IPLOCATE_DB_NAMES},
+            "ipinfo": {dbname: getattr(self.ipinfo, dbname) for dbname in IPINFO_DB_NAMES},
         }
 
 
@@ -139,6 +152,13 @@ def _lookup_geoip_db(dbname: str, ip: str | ipaddress.IPv4Address | ipaddress.IP
 def _lookup_iplocate_db(dbname: str, ip: str | ipaddress.IPv4Address | ipaddress.IPv6Address) -> Any:
     if iplocate_db.has_db(dbname):
         return iplocate_db.lookup(dbname, ip)
+    else:
+        return None
+
+
+def _lookup_ipinfo_db(dbname: str, ip: str | ipaddress.IPv4Address | ipaddress.IPv6Address) -> Any:
+    if ipinfo_db.has_db(dbname):
+        return ipinfo_db.lookup(dbname, ip)
     else:
         return None
 
@@ -193,6 +213,14 @@ class Runner:
 
         return True
 
+    def _lookup_ipinfo_dbs(self, results: list[Result]) -> bool:
+        for res in results:
+            if res.ip:
+                for dbname in IPINFO_DB_NAMES:
+                    setattr(res.ipinfo, dbname, _lookup_ipinfo_db(dbname, res.ip))
+
+        return True
+
     def lookup(self, ips: Sequence[str], skip_dns_lookup_reverse_name: bool = False) -> list[Result]:
         log.info("Lookup %d input.", len(ips))
         results = self._init_results(ips)
@@ -202,6 +230,9 @@ class Runner:
 
         log.info("Lookup in IPLocate databases.")
         self._lookup_iplocate_dbs(results)
+
+        log.info("Lookup in IPinfo databases.")
+        self._lookup_ipinfo_dbs(results)
 
         log.info("Lookup in DNS.")
         self._lookup_dns(results, skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name)
@@ -294,6 +325,7 @@ def run(
 
     geoip_db.setup_dbs(**config["geoip"]["dbs"])
     iplocate_db.setup_dbs(**config["iplocate"]["dbs"])
+    ipinfo_db.setup_dbs(**config["ipinfo"]["dbs"])
 
     data = parse_input_data(input_data, input_type)
     log.info("# of input data: %d", len(data))

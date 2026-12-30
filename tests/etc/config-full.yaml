@@ -36,6 +36,14 @@ iplocate:
     asn: tests/iplocate/ip-to-asn-test.mmdb
 
 ############################################################################
+# IPinfo's free databases [CLI/WEB]
+############################################################################
+ipinfo:
+  dbs:
+    country_asn: tests/ipinfo/country-asn-test.mmdb
+    lite: tests/ipinfo/ipinfo-lite-test.mmdb
+
+############################################################################
 # Output [CLI]
 ############################################################################
 output:
@@ -171,6 +179,24 @@ output:
     - iplocate.asn.domain
     - iplocate.asn.country_code
     - iplocate.asn.network
+
+    # IPinfo IP to Country ASN
+    - ipinfo.country_asn.continent
+    - ipinfo.country_asn.continent_name
+    - ipinfo.country_asn.country
+    - ipinfo.country_asn.country_name
+    - ipinfo.country_asn.asn
+    - ipinfo.country_asn.as_name
+    - ipinfo.country_asn.as_domain
+
+    # IPinfo Lite
+    - ipinfo.lite.continent_code
+    - ipinfo.lite.continent
+    - ipinfo.lite.country_code
+    - ipinfo.lite.country
+    - ipinfo.lite.asn
+    - ipinfo.lite.as_name
+    - ipinfo.lite.as_domain
 
 
 ############################################################################
@@ -473,6 +499,54 @@ web:
       - label: Network
         checked: true
         data: iplocate.asn.network
+
+    - name: IPinfo Country ASN
+      items:
+      - label: Continent Code
+        checked: true
+        data: ipinfo.country_asn.continent
+      - label: Continent
+        checked: true
+        data: ipinfo.country_asn.continent_name
+      - label: Country Code
+        checked: true
+        data: ipinfo.country_asn.country
+      - label: Country
+        checked: true
+        data: ipinfo.country_asn.country_name
+      - label: AS Number
+        checked: true
+        data: ipinfo.country_asn.asn
+      - label: AS Name
+        checked: true
+        data: ipinfo.country_asn.as_name
+      - label: AS Domain
+        checked: true
+        data: ipinfo.country_asn.as_domain
+
+    - name: IPinfo Lite
+      items:
+      - label: Continent Code
+        checked: true
+        data: ipinfo.lite.continent_code
+      - label: Continent
+        checked: true
+        data: ipinfo.lite.continent
+      - label: Country Code
+        checked: true
+        data: ipinfo.lite.country_code
+      - label: Country
+        checked: true
+        data: ipinfo.lite.country
+      - label: AS Number
+        checked: true
+        data: ipinfo.lite.asn
+      - label: AS Name
+        checked: true
+        data: ipinfo.lite.as_name
+      - label: AS Domain
+        checked: true
+        data: ipinfo.lite.as_domain
 
     - name: Misc
       items:

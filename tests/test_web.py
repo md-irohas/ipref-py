@@ -4,6 +4,7 @@ import pytest
 
 from ipref import __version__
 from ipref.data.geoip import GeoIPDB
+from ipref.data.ipinfo import IPinfoDB
 from ipref.data.iplocate import IPLocateDB
 from ipref.web import (
     apiv1_columns,
@@ -90,12 +91,19 @@ def test_get_metadata(app):
     assert "city" in meta
     assert "anonymous_ip" not in meta
     assert "iplocate.country" not in meta
+    assert "ipinfo.country_asn" not in meta
 
 
 def test_get_metadata_with_iplocate(app_full):
     meta = get_metadata()
     assert "iplocate.country" in meta
     assert "iplocate.asn" in meta
+
+
+def test_get_metadata_with_ipinfo(app_full):
+    meta = get_metadata()
+    assert "ipinfo.country_asn" in meta
+    assert "ipinfo.lite" in meta
 
 
 def test_web_index_get(client):
@@ -124,40 +132,57 @@ def test_web_search_get_shows_theme_switcher(client):
 
 MAXMIND = ("MaxMind", "https://www.maxmind.com")
 IPLOCATE = ("IPLocate.io", "https://iplocate.io")
+IPINFO = ("IPinfo", "https://ipinfo.io")
 
 
 @pytest.mark.parametrize(
-    "geoip_dbs, iplocate_dbs, expected",
+    "geoip_dbs, iplocate_dbs, ipinfo_dbs, expected",
     (
-        ({}, {}, []),
-        ({"country": "tests/maxmind/GeoIP2-Country-Test.mmdb"}, {}, [MAXMIND]),
-        ({}, {"country": "tests/iplocate/ip-to-country-test.mmdb"}, [IPLOCATE]),
+        ({}, {}, {}, []),
+        ({"country": "tests/maxmind/GeoIP2-Country-Test.mmdb"}, {}, {}, [MAXMIND]),
+        ({}, {"country": "tests/iplocate/ip-to-country-test.mmdb"}, {}, [IPLOCATE]),
+        ({}, {}, {"country_asn": "tests/ipinfo/country-asn-test.mmdb"}, [IPINFO]),
         (
             {"asn": "tests/maxmind/GeoLite2-ASN-Test.mmdb"},
             {"asn": "tests/iplocate/ip-to-asn-test.mmdb"},
+            {},
             [MAXMIND, IPLOCATE],
+        ),
+        (
+            {"asn": "tests/maxmind/GeoLite2-ASN-Test.mmdb"},
+            {"asn": "tests/iplocate/ip-to-asn-test.mmdb"},
+            {"lite": "tests/ipinfo/ipinfo-lite-test.mmdb"},
+            [MAXMIND, IPLOCATE, IPINFO],
         ),
     ),
 )
-def test_get_data_providers(geoip_dbs, iplocate_dbs, expected):
+def test_get_data_providers(geoip_dbs, iplocate_dbs, ipinfo_dbs, expected):
     GeoIPDB.instance().setup_dbs(**geoip_dbs)
     IPLocateDB.instance().setup_dbs(**iplocate_dbs)
+    IPinfoDB.instance().setup_dbs(**ipinfo_dbs)
 
     assert get_data_providers() == expected
 
 
 @pytest.mark.parametrize(
-    "client_name, expected",
+    "client_name, expected, expected_text",
     (
-        ("client", [MAXMIND]),
-        ("client_full", [MAXMIND, IPLOCATE]),
+        ("client", [MAXMIND], '<a href="https://www.maxmind.com">MaxMind</a>'),
+        (
+            "client_full",
+            [MAXMIND, IPLOCATE, IPINFO],
+            '<a href="https://www.maxmind.com">MaxMind</a>, '
+            '<a href="https://iplocate.io">IPLocate.io</a> and '
+            '<a href="https://ipinfo.io">IPinfo</a>',
+        ),
     ),
 )
-def test_web_search_get_shows_data_providers(request, client_name, expected):
+def test_web_search_get_shows_data_providers(request, client_name, expected, expected_text):
     text = request.getfixturevalue(client_name).get("/search").text
 
-    for name, url in (MAXMIND, IPLOCATE):
+    for name, url in (MAXMIND, IPLOCATE, IPINFO):
         assert (f'<a href="{url}">{name}</a>' in text) == ((name, url) in expected)
+    assert expected_text in text
 
 
 @pytest.mark.parametrize("column", ("iplocate.country.country_code", "iplocate.asn.country_code"))
@@ -168,6 +193,26 @@ def test_web_search_post_with_iplocate_national_flags(client_full, column):
     )
     assert res.status_code == 200
     assert "JP 🇯🇵" in res.text
+
+
+@pytest.mark.parametrize("column", ("ipinfo.country_asn.country", "ipinfo.lite.country_code"))
+def test_web_search_post_with_ipinfo_national_flags(client_full, column):
+    res = client_full.post(
+        "/search",
+        data={"data": "192.0.2.1", column: "on", "misc.include_national_flags": "on"},
+    )
+    assert res.status_code == 200
+    assert "JP 🇯🇵" in res.text
+
+
+def test_web_search_post_with_ipinfo_lite_country_name_has_no_flag(client_full):
+    res = client_full.post(
+        "/search",
+        data={"data": "192.0.2.1", "ipinfo.lite.country": "on", "misc.include_national_flags": "on"},
+    )
+    assert res.status_code == 200
+    assert "Japan" in res.text
+    assert "🇯🇵" not in res.text
 
 
 def test_web_search_post(client):
