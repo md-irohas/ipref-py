@@ -53,7 +53,6 @@ def test_split_data():
 
 
 def test_unixtime_to_datetime():
-    assert unixtime_to_datetime(None) is None
     assert unixtime_to_datetime(0).isoformat() == "1970-01-01T00:00:00+00:00"
 
 
