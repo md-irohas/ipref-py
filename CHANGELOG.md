@@ -2,6 +2,18 @@
 
 ## v0
 
+### v0.4
+
+- v0.4.0 / 2026-12-30
+    - feat: support IPLocate's free IP to Country and IP to ASN databases (CLI/WEB)
+    - feat: support GeoIP Anonymous Plus and add documented GeoIP fields (CLI/WEB)
+    - feat: add dark mode with a system/light/dark theme switcher (WEB)
+    - feat: link to the database providers in the footer (WEB)
+    - feat: add type hints and a py.typed marker
+    - build: add a Dockerfile for a demo with IPLocate's free databases
+    - build: require geoip2 5.1.0 or later
+    - chore: rename config templates from `*.yaml.orig` to `*.example.yaml`
+
 ### v0.3
 
 - v0.3.1 / 2026-12-19
