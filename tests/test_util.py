@@ -53,13 +53,13 @@ def test_split_data():
 
 
 def test_unixtime_to_datetime():
-    assert unixtime_to_datetime(None) is None
     assert unixtime_to_datetime(0).isoformat() == "1970-01-01T00:00:00+00:00"
 
 
 def test_is_in():
     assert is_in("foo", ["foo", "bar"]) is True
     assert is_in("foo", None, ["foo", "bar"]) is True
+    assert is_in("foo", ["bar"], ["foo"]) is False
     assert is_in("foo", ["fizz", "buzz"]) is False
     assert is_in("foo", None, ["fizz", "buzz"]) is False
     assert is_in("foo", None, None) is False

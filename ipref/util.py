@@ -1,9 +1,11 @@
 import datetime
 import ipaddress
 import re
+from collections.abc import Container
+from typing import Any
 
 
-def is_ip_address(s):
+def is_ip_address(s: str) -> bool:
     try:
         ipaddress.ip_address(s)
         return True
@@ -11,7 +13,7 @@ def is_ip_address(s):
         return False
 
 
-def ip_address_types(ip):
+def ip_address_types(ip: ipaddress.IPv4Address | ipaddress.IPv6Address | None) -> set[str]:
     if ip is None:
         return {"error"}
 
@@ -36,7 +38,7 @@ def ip_address_types(ip):
     return ret
 
 
-def get_dot_item(obj, dot_key):
+def get_dot_item(obj: Any, dot_key: str) -> Any:
     for item in dot_key.split("."):
         if isinstance(obj, dict):
             obj = obj.get(item, None)
@@ -45,23 +47,21 @@ def get_dot_item(obj, dot_key):
     return obj
 
 
-def split_data(s):
+def split_data(s: str) -> list[str]:
     data = re.split(" |,|\t|\r|\n|\r\n", s)
     data = map(lambda x: x.strip(), data)
     data = filter(len, data)
     return list(data)
 
 
-def unixtime_to_datetime(ts, tz=None):
-    if ts is None:
-        return None
+def unixtime_to_datetime(ts: float, tz: datetime.tzinfo | None = None) -> datetime.datetime:
     if tz is None:
         tz = datetime.timezone.utc
 
     return datetime.datetime.fromtimestamp(ts, tz=tz)
 
 
-def is_in(val, *args):
+def is_in(val: str, *args: Container[object] | None) -> bool:
     for arg in args:
         if arg:
             return val in arg

@@ -29,7 +29,6 @@ If applicable, add screenshots to help explain your problem.
 
 **Environment**
 - Interface: CLI / Web (browser or API)
-- GeoIP databases: [e.g. GeoLite2 City, GeoIP2 ASN, or none]
 - OS: [e.g. Ubuntu Server 24.04]
 - Python Version: 3.X.X
 - App Version: vX.Y.Z

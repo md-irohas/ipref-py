@@ -1,6 +1,15 @@
 {% set ipref_conf = config["IPREF"] %}
 {% set title = ipref_conf["web"]["title"] or "ipref" %}
 
+{# The icons are from Bootstrap Icons v1.13.2 (https://icons.getbootstrap.com/).
+   Copyright (c) 2019-2024 The Bootstrap Authors.
+   Licensed under MIT (https://github.com/twbs/icons/blob/main/LICENSE). #}
+{% macro theme_button(value, label) %}
+      <button type="button" class="btn btn-outline-secondary d-flex align-items-center" data-theme-value="{{ value }}" title="{{ label }}" aria-label="{{ label }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{{ caller() }}</svg>
+      </button>
+{% endmacro %}
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -9,6 +18,10 @@
 
   <title>{{ title }}</title>
   <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet" media="screen">
+  {# The default text color of these buttons is hard to read on the dark background. #}
+  <style>[data-bs-theme=dark] .btn-outline-secondary { --bs-btn-color: var(--bs-body-color); }</style>
+  {# Loaded without "defer" so that the theme is applied before the page is painted. #}
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </head>
 
 <body>
@@ -16,8 +29,19 @@
 <div class="container">
 <div class="col-8 mx-auto m-3">
 
-  <header class="border-bottom p-3">
+  <header class="border-bottom p-3 d-flex flex-wrap gap-2 justify-content-between align-items-center">
     <span class="fs-1">{{ title }}</span>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Theme">
+      {% call theme_button("system", "System") %}
+        <path d="M0 4s0-2 2-2h12s2 0 2 2v6s0 2-2 2h-4q0 1 .25 1.5H11a.5.5 0 0 1 0 1H5a.5.5 0 0 1 0-1h.75Q6 13 6 12H2s-2 0-2-2zm1.398-.855a.76.76 0 0 0-.254.302A1.5 1.5 0 0 0 1 4.01V10c0 .325.078.502.145.602q.105.156.302.254a1.5 1.5 0 0 0 .538.143L2.01 11H14c.325 0 .502-.078.602-.145a.76.76 0 0 0 .254-.302 1.5 1.5 0 0 0 .143-.538L15 9.99V4c0-.325-.078-.502-.145-.602a.76.76 0 0 0-.302-.254A1.5 1.5 0 0 0 13.99 3H2c-.325 0-.502.078-.602.145"/>
+      {% endcall %}
+      {% call theme_button("light", "Light") %}
+        <path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/>
+      {% endcall %}
+      {% call theme_button("dark", "Dark") %}
+        <path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278M4.858 1.311A7.27 7.27 0 0 0 1.025 7.71c0 4.02 3.279 7.276 7.319 7.276a7.32 7.32 0 0 0 5.205-2.162q-.506.063-1.029.063c-4.61 0-8.343-3.714-8.343-8.29 0-1.167.242-2.278.681-3.286"/>
+      {% endcall %}
+    </div>
   </header>
 
   <div class="col-8 mx-auto">
@@ -49,15 +73,12 @@
               <th class="text-end">{{ data["name"] }}</td>
               <td>
                 {% for item in data["items"] %}
-                  {% if item["data"] == "dns.reverse_name" %}
-                    {% set dns_rlookup_disabled = not ipref_conf["dns"]["reverse_name"]["enabled"] %}
-                    <input type="checkbox" id="{{ item["data"] }}" name="{{ item["data"] }}"{% if (request.method == "POST" and request.form[item["data"]] == "on") or (request.method == "GET" and item["checked"]) %} checked{% endif %}{% if dns_rlookup_disabled %} disabled{% endif %}>
-                  {# TODO: change font color based on the 'disabled' #}
-                  {{ item["label"] }} {% if dns_rlookup_disabled %}(disabled by admin){% endif %}
-                  {% else %}
-                  <input class="form-check-input" type="checkbox" id="{{ item["data"] }}" name="{{ item["data"] }}"{% if (request.method == "POST" and request.form[item["data"]] == "on") or (request.method == "GET" and item["checked"]) %} checked{% endif %}>
-                  <label class="form-check-label" for="{{ item["data"] }}">{{ item["label"] }}</label>
-                  {% endif %}
+                  {% set disabled = item["data"] == "dns.reverse_name" and not ipref_conf["dns"]["reverse_name"]["enabled"] %}
+                  {# Keep each checkbox and its label on the same line. #}
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="{{ item["data"] }}" name="{{ item["data"] }}"{% if (request.method == "POST" and request.form[item["data"]] == "on") or (request.method == "GET" and item["checked"]) %} checked{% endif %}{% if disabled %} disabled{% endif %}>
+                    <label class="form-check-label" for="{{ item["data"] }}">{{ item["label"] }}{% if disabled %} (disabled by admin){% endif %}</label>
+                  </div>
                 {% endfor %}
               </td>
             </tr>
@@ -87,7 +108,7 @@
   {% for result in results %}
     <tr>
     {% for column in columns %}
-      {% if include_national_flags and column.endswith(".country.iso_code") %}
+      {% if include_national_flags and column.endswith((".country.iso_code", ".country_code")) %}
       <td class="text-center">{{ escape_column(get_dot_item(result, column)) }}{{ " " + make_flag(get_dot_item(result, column)) }}</td>
       {% else %}
       <td class="text-center">{{ escape_column(get_dot_item(result, column)) }}</td>
@@ -106,6 +127,10 @@
   <div class="col-8 mx-auto m-3">
 
     <footer class="p-3 border-top text-center text-muted">
+    {% if data_providers %}
+    IP address data powered by
+    {% for name, url in data_providers %}<a href="{{ url }}">{{ name }}</a>{% if not loop.last %} and {% endif %}{% endfor %}<br>
+    {% endif %}
     © 2023, mkt. (ipref v{{ version }})
     </footer>
 

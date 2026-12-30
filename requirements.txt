@@ -49,7 +49,9 @@ markupsafe==3.0.4
     #   jinja2
     #   werkzeug
 maxminddb==3.3.0
-    # via geoip2
+    # via
+    #   geoip2
+    #   ipref
 multidict==7.1.0 ; python_full_version < '3.11'
     # via
     #   aiohttp
@@ -62,7 +64,7 @@ propcache==0.5.4
     # via
     #   aiohttp
     #   yarl
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via ipref
 requests==2.34.2
     # via geoip2
@@ -71,7 +73,7 @@ typing-extensions==4.16.0 ; python_full_version < '3.13'
     #   aiohttp
     #   aiosignal
     #   multidict
-urllib3==2.8.0
+urllib3==2.8.1
     # via requests
 werkzeug==3.1.9
     # via flask

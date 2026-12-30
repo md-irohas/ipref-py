@@ -1,11 +1,12 @@
 # ipref
 
-![Build and Release](https://github.com/md-irohas/ipref-py/actions/workflows/release.yml/badge.svg)
-![Tests](https://github.com/md-irohas/ipref-py/actions/workflows/test.yml/badge.svg)
+[![Build and Release](https://github.com/md-irohas/ipref-py/actions/workflows/release.yml/badge.svg)](https://github.com/md-irohas/ipref-py/actions/workflows/release.yml)
+[![Tests](https://github.com/md-irohas/ipref-py/actions/workflows/test.yml/badge.svg)](https://github.com/md-irohas/ipref-py/actions/workflows/test.yml)
 
 
 `ipref-py` is a simple utility to look up IP addresses in MaxMind's
-downloadable GeoIP databases, from the command line or from a web browser.
+downloadable GeoIP databases and IPLocate's free databases, from the command
+line or from a web browser.
 
 I often need to look up geolocation data for large numbers of IP addresses in
 my research, but the existing tools did not fit that workflow well.
@@ -13,11 +14,12 @@ So I wrote `ipref-py`.
 
 Note that the web interface is intended for internal use only, such as on your
 own machine or within your lab. If you expose it publicly, it can be abused by
-attackers and may also violate MaxMind's terms of use.
+attackers and may also violate the terms of use or licenses of the databases.
 
 Main features:
 
 - Look up IP addresses in MaxMind's GeoIP databases.
+- Look up IP addresses in IPLocate's free databases.
 - Resolve hostnames of IP addresses by reverse DNS lookups.
 - A command-line tool and a simple web interface.
 - Configuration via YAML files.
@@ -62,8 +64,9 @@ You can install `ipref-py` from PyPI. Wheel files are also available from the
 Create a configuration file.
 The following configuration templates are available:
 
-- GeoIP2: https://github.com/md-irohas/ipref-py/blob/main/ipref/config.yaml.orig
-- GeoLite: https://github.com/md-irohas/ipref-py/blob/main/ipref/config-geolite.yaml.orig
+- All options: https://github.com/md-irohas/ipref-py/blob/main/ipref/config.example.yaml
+- GeoLite: https://github.com/md-irohas/ipref-py/blob/main/ipref/config-geolite.example.yaml
+- IPLocate: https://github.com/md-irohas/ipref-py/blob/main/ipref/config-iplocate.example.yaml
 
 Configuration files are loaded from the following paths:
 
@@ -81,6 +84,72 @@ Settings from files listed later override those from earlier ones.
 $ vim ~/.config/ipref.yaml
 ...(edit)...
 ```
+
+
+### Databases
+
+`ipref-py` does not include any database. Download the MMDB files you need and
+set their paths in the configuration file. MaxMind's and IPLocate's databases
+can be used on their own or together. Then list the columns you need in
+`output.columns` and `web.search`; the configuration templates show all of them.
+
+
+#### GeoIP
+
+MaxMind offers two lines of GeoIP databases for looking up location and network
+information by IP address. `ipref-py` supports both.
+
+- **GeoIP2 (paid)** is subject to MaxMind's
+  [End User License Agreement](https://www.maxmind.com/en/end-user-license-agreement),
+  which restricts sharing data and lookup results with third parties.
+- **[GeoLite (free)](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data)**
+  requires a MaxMind account to download. The
+  [GeoLite End User License Agreement](https://www.maxmind.com/en/geolite2/eula)
+  requires attribution to MaxMind.
+
+The web interface links to MaxMind in the footer when a GeoIP database is loaded.
+
+For example, to use GeoLite City and ASN, configure `geoip.dbs` as follows.
+
+```yaml
+geoip:
+  dbs:
+    city: /path/to/GeoLite2-City.mmdb
+    asn: /path/to/GeoLite2-ASN.mmdb
+```
+
+The available names are `country`, `city`, `asn`, `anonymous_ip`,
+`anonymous_plus`, `connection_type`, `domain`, `enterprise` and `isp`, and their
+columns start with `geoip.<name>.`.
+
+
+#### IPLocate
+
+IPLocate offers paid and free databases for looking up location and network
+information by IP address.
+
+- **Paid databases** are unsupported.
+- **Free databases** supported by `ipref-py` are IP to Country and IP to ASN.
+  Download them from
+  [GitHub](https://github.com/iplocate/ip-address-databases) without signing up
+  or from [IPLocate](https://www.iplocate.io/free-databases).
+  They are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  IPLocate requires a link to [IPLocate.io](https://iplocate.io) wherever the
+  data is used.
+
+The web interface links to IPLocate in the footer when an IPLocate database is loaded.
+
+To use both free databases, configure `iplocate.dbs` as follows.
+
+```yaml
+iplocate:
+  dbs:
+    country: /path/to/ip-to-country.mmdb
+    asn: /path/to/ip-to-asn.mmdb
+```
+
+The available names are `country` and `asn`, and their columns start with
+`iplocate.<name>.`.
 
 
 ## CLI Examples
@@ -133,7 +202,7 @@ meta.raw_input,meta.ip_address_types,geoip.city.continent.names.en,geoip.city.co
 ### Example-2: Flexible output
 
 You can specify which columns are printed in the CSV/TSV formats.
-See the `output.columns` section in `config.yaml.orig` for the list of column names.
+See the `output.columns` section in `config.example.yaml` for the list of column names.
 
 ```sh
 $ ipref -O csv --csv-columns meta.raw_input,geoip.city.country.name "1.1.1.1" "8.8.8.8"
@@ -202,7 +271,7 @@ $ curl -X POST -F columns=meta.raw_input,meta.ip_address_types -F data=@path/to/
 ```
 
 - `columns`: List of column names separated by commas (,).
-  See the `output.columns` values in [ipref/config.yaml.orig](ipref/config.yaml.orig) for the available column names.
+  See the `output.columns` values in [ipref/config.example.yaml](ipref/config.example.yaml) for the available column names.
   If omitted, the items whose `checked` values are true in `web.search` are used by default.
 - `data`: Path to a file containing a list of IP addresses separated by newlines (\n).
 - `csv_noheader`: If set to 1, the CSV header is not printed (default: 0).

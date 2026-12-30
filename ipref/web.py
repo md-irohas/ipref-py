@@ -1,5 +1,7 @@
 import io
 import logging
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 import click
 import flag
@@ -14,12 +16,14 @@ from flask import (
     url_for,
 )
 from flask.cli import FlaskGroup
+from werkzeug.wrappers import Response
 
 from . import __version__
 from .__main__ import setup_logger
 from .config import Config
 from .data.dns import get_nameservers, set_nameservers
 from .data.geoip import GeoIPDB
+from .data.iplocate import IPLocateDB
 from .lookup import Runner
 from .util import get_dot_item, is_in, split_data, unixtime_to_datetime
 
@@ -29,7 +33,7 @@ config = Config()
 log = logging.getLogger(__name__)
 
 
-def create_app(debug=False, test_config=None):
+def create_app(debug: bool = False, test_config: Mapping[str, Any] | None = None) -> Flask:
     app = Flask(__name__)
 
     if debug or app.config["DEBUG"]:  # pragma: no cover
@@ -55,6 +59,8 @@ def create_app(debug=False, test_config=None):
 
     geoip_db = GeoIPDB.instance()
     geoip_db.setup_dbs(**config["geoip"]["dbs"])
+    iplocate_db = IPLocateDB.instance()
+    iplocate_db.setup_dbs(**config["iplocate"]["dbs"])
 
     return app
 
@@ -64,7 +70,7 @@ def create_app(debug=False, test_config=None):
 ############################################################################
 
 
-def get_header_name(s):
+def get_header_name(s: str) -> str:
     for data in config["web"]["search"]:
         for item in data["items"]:
             if item["data"] == s:
@@ -73,7 +79,7 @@ def get_header_name(s):
     raise ValueError(f"invalid 'data' value in web.search: {s}")
 
 
-def escape_column(s):
+def escape_column(s: Any) -> Any:
     if s is None:
         return "-"
     if isinstance(s, (set, list)):
@@ -81,20 +87,34 @@ def escape_column(s):
     return s
 
 
-def make_flag(cc):
-    if cc is None:
+def make_flag(cc: str | None) -> str:
+    if not cc:
         return ""
     return flag.flag(cc)
 
 
+def get_data_providers() -> list[tuple[str, str]]:
+    """Return the providers of the loaded databases as (name, URL) pairs.
+
+    The footer links to them. GeoLite and IPLocate require attribution, and
+    GeoIP2 is shown in the same way for consistency.
+    """
+    providers = (
+        ("MaxMind", "https://www.maxmind.com", GeoIPDB),
+        ("IPLocate.io", "https://iplocate.io", IPLocateDB),
+    )
+    return [(name, url) for name, url, db in providers if db.instance().metadata]
+
+
 @bp.app_context_processor
-def register_context_processor():
+def register_context_processor() -> dict[str, Any]:
     return dict(
         version=__version__,
         get_dot_item=get_dot_item,
         get_header_name=get_header_name,
         escape_column=escape_column,
         make_flag=make_flag,
+        data_providers=get_data_providers(),
     )
 
 
@@ -103,15 +123,15 @@ def register_context_processor():
 ############################################################################
 
 
-def columns_in_request():
+def columns_in_request() -> list[str]:
     return [key for key, value in request.form.items() if key != "data" and not key.startswith("misc.") and value == "on"]
 
 
-def data_in_request():
+def data_in_request() -> list[str]:
     return split_data(request.form["data"])
 
 
-def get_metadata():
+def get_metadata() -> dict[str, str]:
     data = {}
 
     # DNS
@@ -123,11 +143,16 @@ def get_metadata():
     for k, v in geoip_db.metadata.items():
         data[k] = unixtime_to_datetime(v.build_epoch).isoformat()
 
+    # IPLocate
+    iplocate_db = IPLocateDB.instance()
+    for k, v in iplocate_db.metadata.items():
+        data[f"iplocate.{k}"] = unixtime_to_datetime(v.build_epoch).isoformat()
+
     return data
 
 
 @bp.route("/")
-def index():
+def index() -> Response:
     return redirect(url_for("main.search"))
 
 
@@ -138,7 +163,7 @@ def index():
         "POST",
     ),
 )
-def search():
+def search() -> str:
     metadata = get_metadata()
     columns = None
     results = None
@@ -158,7 +183,7 @@ def search():
 ############################################################################
 
 
-def apiv1_columns():
+def apiv1_columns() -> list[str]:
     if "columns" in request.form:
         columns = request.form["columns"].split(",")
         columns = map(lambda x: x.strip(), columns)
@@ -174,12 +199,14 @@ def apiv1_columns():
         return columns
 
 
-def apiv1_data_in_request():
+def apiv1_data_in_request() -> list[str]:
     # NOTE: The read data is a bytes object.
     return split_data(request.files["data"].read().decode("utf-8"))
 
 
-def apiv1_render_as_csv(columns, data, skip_dns_lookup_reverse_name, include_header, escape_comma):
+def apiv1_render_as_csv(
+    columns: Sequence[str], data: Sequence[str], skip_dns_lookup_reverse_name: bool, include_header: bool, escape_comma: bool
+) -> Response:
     runner = Runner(config)
     results = runner.lookup(data, skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name)
 
@@ -198,7 +225,7 @@ def apiv1_render_as_csv(columns, data, skip_dns_lookup_reverse_name, include_hea
 
 
 @apiv1_bp.route("/search", methods=("POST",))
-def apiv1_search():
+def apiv1_search() -> Response:
     columns = apiv1_columns()
     data = apiv1_data_in_request()
     output_format = request.args.get("format", "csv")
@@ -229,5 +256,5 @@ def apiv1_search():
 
 
 @click.group(cls=FlaskGroup, create_app=create_app)
-def run_dev():  # pragma: no cover
+def run_dev() -> None:  # pragma: no cover
     pass

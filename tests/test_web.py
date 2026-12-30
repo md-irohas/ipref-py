@@ -3,6 +3,8 @@ from pathlib import Path
 import pytest
 
 from ipref import __version__
+from ipref.data.geoip import GeoIPDB
+from ipref.data.iplocate import IPLocateDB
 from ipref.web import (
     apiv1_columns,
     apiv1_data_in_request,
@@ -11,6 +13,7 @@ from ipref.web import (
     create_app,
     data_in_request,
     escape_column,
+    get_data_providers,
     get_header_name,
     get_metadata,
     make_flag,
@@ -48,6 +51,7 @@ def test_escape_column():
 
 def test_make_flag():
     assert make_flag(None) == ""
+    assert make_flag("") == ""
     assert make_flag("JP") == "🇯🇵"
 
 
@@ -85,6 +89,13 @@ def test_get_metadata(app):
     assert "nameservers" in meta
     assert "city" in meta
     assert "anonymous_ip" not in meta
+    assert "iplocate.country" not in meta
+
+
+def test_get_metadata_with_iplocate(app_full):
+    meta = get_metadata()
+    assert "iplocate.country" in meta
+    assert "iplocate.asn" in meta
 
 
 def test_web_index_get(client):
@@ -100,6 +111,63 @@ def test_web_search_get_shows_version(client):
     res = client.get("/search")
     assert res.status_code == 200
     assert f"v{__version__}" in res.text
+
+
+def test_web_search_get_shows_theme_switcher(client):
+    res = client.get("/search")
+    for theme in ("system", "light", "dark"):
+        assert f'data-theme-value="{theme}"' in res.text
+    assert 'src="/static/js/theme.js"' in res.text
+    with client.get("/static/js/theme.js") as script:
+        assert script.status_code == 200
+
+
+MAXMIND = ("MaxMind", "https://www.maxmind.com")
+IPLOCATE = ("IPLocate.io", "https://iplocate.io")
+
+
+@pytest.mark.parametrize(
+    "geoip_dbs, iplocate_dbs, expected",
+    (
+        ({}, {}, []),
+        ({"country": "tests/maxmind/GeoIP2-Country-Test.mmdb"}, {}, [MAXMIND]),
+        ({}, {"country": "tests/iplocate/ip-to-country-test.mmdb"}, [IPLOCATE]),
+        (
+            {"asn": "tests/maxmind/GeoLite2-ASN-Test.mmdb"},
+            {"asn": "tests/iplocate/ip-to-asn-test.mmdb"},
+            [MAXMIND, IPLOCATE],
+        ),
+    ),
+)
+def test_get_data_providers(geoip_dbs, iplocate_dbs, expected):
+    GeoIPDB.instance().setup_dbs(**geoip_dbs)
+    IPLocateDB.instance().setup_dbs(**iplocate_dbs)
+
+    assert get_data_providers() == expected
+
+
+@pytest.mark.parametrize(
+    "client_name, expected",
+    (
+        ("client", [MAXMIND]),
+        ("client_full", [MAXMIND, IPLOCATE]),
+    ),
+)
+def test_web_search_get_shows_data_providers(request, client_name, expected):
+    text = request.getfixturevalue(client_name).get("/search").text
+
+    for name, url in (MAXMIND, IPLOCATE):
+        assert (f'<a href="{url}">{name}</a>' in text) == ((name, url) in expected)
+
+
+@pytest.mark.parametrize("column", ("iplocate.country.country_code", "iplocate.asn.country_code"))
+def test_web_search_post_with_iplocate_national_flags(client_full, column):
+    res = client_full.post(
+        "/search",
+        data={"data": "192.0.2.1", column: "on", "misc.include_national_flags": "on"},
+    )
+    assert res.status_code == 200
+    assert "JP 🇯🇵" in res.text
 
 
 def test_web_search_post(client):
@@ -128,17 +196,6 @@ def test_web_search_post_with_skip_dns_lookup_reverse_name(client_full):
     )
     assert res.status_code == 200
     assert "one.one.one.one." in res.text
-
-    # TODO: check if dns lookups are skipped (no way to check in unittest...)
-    # res = client_full.post(
-    #     "/search",
-    #     data={
-    #         "data": "1.1.1.1",
-    #         "meta.raw_input": "on",
-    #     },
-    # )
-    # assert res.status_code == 200
-    # assert "one.one.one.one." not in res.text
 
 
 def test_web_search_post_with_full_client(client_full):
@@ -169,8 +226,8 @@ def test_web_search_post_with_full_client(client_full):
             "geoip.connection_type.connection_type": "on",
             "geoip.domain.domain": "on",
             "geoip.enterprise.country.iso_code": "on",
-            "geoip.enterprise.country.name": "on",
-            "geoip.enterprise.city.name": "on",
+            "geoip.enterprise.country.names.en": "on",
+            "geoip.enterprise.city.names.en": "on",
             "geoip.enterprise.postal.code": "on",
             "geoip.enterprise.location.latitude": "on",
             "geoip.enterprise.location.longitude": "on",
@@ -187,7 +244,7 @@ def test_web_search_post_with_full_client(client_full):
     for word in [
         # Meta
         "nameservers: 8.8.8.8, 8.8.4.4",
-        "country: 2026-10-22",
+        f"country: {get_metadata()['country']}",
         # Results
         "public",
         "in-addr.arpa",

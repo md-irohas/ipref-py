@@ -1,10 +1,11 @@
 import copy
 import logging
 import os
+from typing import Any
 
 import yaml
 
-# See config.yaml.orig for the full documentation.
+# See config.example.yaml for the full documentation.
 DEFAULT_CONFIG = {
     "version": 2,
     "dns": {
@@ -16,6 +17,7 @@ DEFAULT_CONFIG = {
         }
     },
     "geoip": {"dbs": {}},
+    "iplocate": {"dbs": {}},
     "output": {
         "columns": [
             "meta.raw_input",
@@ -53,7 +55,7 @@ DEFAULT_CONFIG = {
 log = logging.getLogger(__name__)
 
 
-class Config(dict):
+class Config(dict[str, Any]):
     CONFIG_VERSION = 2
     CONFIG_FILEPATHS = [
         "~/.config/ipref.yaml",
@@ -63,7 +65,7 @@ class Config(dict):
     ]
     CONFIG_VARNAME = "IPREF_CONF"
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self._is_loaded = False
         # NOTE: deepcopy, because a plain update() would leave every instance
@@ -71,17 +73,17 @@ class Config(dict):
         # alter the defaults for the whole process.
         self.update(copy.deepcopy(DEFAULT_CONFIG))
 
-    def _check_and_abort(self, data):
+    def _check_and_abort(self, data: dict[str, Any]) -> None:
         version = data.get("version", 1)
         if self.CONFIG_VERSION != version:
             raise RuntimeError(
                 f"The config version is invalid. The current version is '{self.CONFIG_VERSION}', but '{version}' is used."
             )
 
-    def _expand_path(self, filename):
+    def _expand_path(self, filename: str) -> str:
         return os.path.expanduser(filename)
 
-    def _load(self, filename, silent=True):
+    def _load(self, filename: str, silent: bool = True) -> None:
         filename = self._expand_path(filename)
 
         if not os.path.exists(filename):
@@ -96,16 +98,16 @@ class Config(dict):
             data = yaml.safe_load(f)
             self._check_and_abort(data)
             # NOTE: A later file replaces whole top-level sections rather than
-            # merging into them, so every config file has to be complete.
-            # Merging is planned for v0.4 (issue #21).
+            # merging into them, so each section written in a file has to be
+            # complete.
             self.update(**data)
 
         self._is_loaded = True
 
-    def is_loaded(self):
+    def is_loaded(self) -> bool:
         return self._is_loaded
 
-    def load(self, filename=None, silent=False):
+    def load(self, filename: str | None = None, silent: bool = False) -> None:
         for filepath in self.CONFIG_FILEPATHS:
             self._load(filepath, silent=True)
 

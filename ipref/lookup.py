@@ -3,12 +3,15 @@ import ipaddress
 import json
 import logging
 import sys
+from collections.abc import Iterable, Sequence
 from types import SimpleNamespace
+from typing import Any, TextIO
 
 from . import __version__
 from .config import Config
 from .data.dns import dns_reverse_lookups, get_nameservers, set_nameservers
 from .data.geoip import GeoIPDB
+from .data.iplocate import IPLocateDB
 from .util import get_dot_item, ip_address_types, is_in, split_data
 
 INPUT_TYPES = {"ip", "file"}
@@ -21,6 +24,7 @@ GEOIP_DB_NAMES = (
     "city",
     "country",
     "anonymous_ip",
+    "anonymous_plus",
     "asn",
     "connection_type",
     "domain",
@@ -28,24 +32,32 @@ GEOIP_DB_NAMES = (
     "isp",
 )
 
+# Names of IPLocate's databases, used as a config key (iplocate.dbs.<name>) and
+# a `Result.iplocate` attribute.
+IPLOCATE_DB_NAMES = (
+    "country",
+    "asn",
+)
+
 log = logging.getLogger(__name__)
 geoip_db = GeoIPDB.instance()
+iplocate_db = IPLocateDB.instance()
 
 
-def is_valid_input_type(s):
+def is_valid_input_type(s: str) -> bool:
     return s in INPUT_TYPES
 
 
-def is_valid_output_format(s):
+def is_valid_output_format(s: str) -> bool:
     return s in OUTPUT_FORMATS
 
 
-def _get_geoip_raw_data(record):
+def _get_geoip_raw_data(record: Any) -> dict[str, Any] | None:
     # geoip2 v5 renamed the `raw` attribute to `to_dict()`.
     return record.to_dict() if record else None
 
 
-def escape_csv_column(col, escape_comma=False):
+def escape_csv_column(col: Any, escape_comma: bool = False) -> Any:
     if isinstance(col, (set, list)):
         col = " ".join(col)
 
@@ -57,7 +69,7 @@ def escape_csv_column(col, escape_comma=False):
 
 
 class ResultJSONEncoder(json.JSONEncoder):
-    def default(self, o):
+    def default(self, o: Any) -> Any:
         if isinstance(o, Result):
             return o.to_dict()
         if isinstance(o, set):
@@ -69,7 +81,9 @@ class ResultJSONEncoder(json.JSONEncoder):
 
 
 class Result:
-    def __init__(self, raw_input):
+    VERSION = __name__.split(".")[0] + "-" + __version__
+
+    def __init__(self, raw_input: str) -> None:
         # Meta data
         self.meta = SimpleNamespace()
         self.meta.raw_input = raw_input
@@ -86,20 +100,23 @@ class Result:
         # GeoIP
         self.geoip = SimpleNamespace(**{dbname: None for dbname in GEOIP_DB_NAMES})
 
+        # IPLocate
+        self.iplocate = SimpleNamespace(**{dbname: None for dbname in IPLOCATE_DB_NAMES})
+
     @property
-    def ip(self):
+    def ip(self) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
         return self.meta.ip_address
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: str) -> Any:
         return get_dot_item(self, key)
 
-    def to_row(self, columns, escape_comma=False):
+    def to_row(self, columns: Iterable[str], escape_comma: bool = False) -> list[Any]:
         return [escape_csv_column(self[column], escape_comma=escape_comma) for column in columns]
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, Any]:
         return {
             "meta": {
-                "version": __name__.split(".")[0] + "-" + __version__,
+                "version": self.VERSION,
                 "raw_input": self.meta.raw_input,
                 "ip_address": self.meta.ip_address,
                 "ip_address_types": self.meta.ip_address_types,
@@ -108,24 +125,32 @@ class Result:
                 "reverse_name": self.dns.reverse_name,
             },
             "geoip": {dbname: _get_geoip_raw_data(getattr(self.geoip, dbname)) for dbname in GEOIP_DB_NAMES},
+            "iplocate": {dbname: getattr(self.iplocate, dbname) for dbname in IPLOCATE_DB_NAMES},
         }
 
 
-def _lookup_geoip_db(dbname, ip):
+def _lookup_geoip_db(dbname: str, ip: str | ipaddress.IPv4Address | ipaddress.IPv6Address) -> Any:
     if geoip_db.has_db(dbname):
         return geoip_db.lookup(dbname, ip)
     else:
         return None
 
 
+def _lookup_iplocate_db(dbname: str, ip: str | ipaddress.IPv4Address | ipaddress.IPv6Address) -> Any:
+    if iplocate_db.has_db(dbname):
+        return iplocate_db.lookup(dbname, ip)
+    else:
+        return None
+
+
 class Runner:
-    def __init__(self, config):
+    def __init__(self, config: Config) -> None:
         self.config = config
 
-    def _init_results(self, ips):
+    def _init_results(self, ips: Iterable[str]) -> list[Result]:
         return [Result(ip) for ip in ips]
 
-    def _lookup_dns(self, results, skip_dns_lookup_reverse_name=False):
+    def _lookup_dns(self, results: list[Result], skip_dns_lookup_reverse_name: bool = False) -> bool:
         dns_config = self.config["dns"]
         if not dns_config["reverse_name"]["enabled"]:
             log.info("Skip reverse name lookup (dns.reverse_name.enabled=False)")
@@ -152,7 +177,7 @@ class Runner:
 
         return True
 
-    def _lookup_geoip_dbs(self, results):
+    def _lookup_geoip_dbs(self, results: list[Result]) -> bool:
         for res in results:
             if res.ip:
                 for dbname in GEOIP_DB_NAMES:
@@ -160,12 +185,23 @@ class Runner:
 
         return True
 
-    def lookup(self, ips, skip_dns_lookup_reverse_name=False):
+    def _lookup_iplocate_dbs(self, results: list[Result]) -> bool:
+        for res in results:
+            if res.ip:
+                for dbname in IPLOCATE_DB_NAMES:
+                    setattr(res.iplocate, dbname, _lookup_iplocate_db(dbname, res.ip))
+
+        return True
+
+    def lookup(self, ips: Sequence[str], skip_dns_lookup_reverse_name: bool = False) -> list[Result]:
         log.info("Lookup %d input.", len(ips))
         results = self._init_results(ips)
 
         log.info("Lookup in GeoIP databases.")
         self._lookup_geoip_dbs(results)
+
+        log.info("Lookup in IPLocate databases.")
+        self._lookup_iplocate_dbs(results)
 
         log.info("Lookup in DNS.")
         self._lookup_dns(results, skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name)
@@ -173,22 +209,22 @@ class Runner:
         log.info("Lookup done.")
         return results
 
-    def dump_as_json(self, results, fp=sys.stdout):
+    def dump_as_json(self, results: list[Result], fp: TextIO = sys.stdout) -> None:
         json.dump(results, fp, cls=ResultJSONEncoder)
 
-    def dump_as_json_lines(self, results, fp=sys.stdout):
+    def dump_as_json_lines(self, results: list[Result], fp: TextIO = sys.stdout) -> None:
         for result in results:
             print(json.dumps(result, cls=ResultJSONEncoder), file=fp)
 
     def dump_as_csv(
         self,
-        results,
-        fp=sys.stdout,
-        columns=None,
-        delimiter=",",
-        include_header=True,
-        escape_comma=False,
-    ):
+        results: list[Result],
+        fp: TextIO = sys.stdout,
+        columns: Sequence[str] | None = None,
+        delimiter: str = ",",
+        include_header: bool = True,
+        escape_comma: bool = False,
+    ) -> None:
         if columns is None:
             columns = self.config["output"]["columns"]
 
@@ -201,13 +237,13 @@ class Runner:
 
     def dump(
         self,
-        results,
-        fp=sys.stdout,
-        output_format="json",
-        csv_columns=None,
-        csv_include_header=True,
-        csv_escape_comma=False,
-    ):
+        results: list[Result],
+        fp: TextIO = sys.stdout,
+        output_format: str = "json",
+        csv_columns: Sequence[str] | None = None,
+        csv_include_header: bool = True,
+        csv_escape_comma: bool = False,
+    ) -> None:
         if output_format == "json":
             self.dump_as_json(results, fp=fp)
         elif output_format == "jsonl":
@@ -225,7 +261,7 @@ class Runner:
             raise ValueError(f"Invalid output_format: {output_format}")
 
 
-def parse_input_data(input_data, input_type):
+def parse_input_data(input_data: Sequence[str], input_type: str) -> Sequence[str]:
     if input_type == "ip":
         return input_data
     elif input_type == "file":
@@ -244,20 +280,20 @@ def parse_input_data(input_data, input_type):
 
 
 def run(
-    input_data,
-    config_file=None,
-    input_type="ip",
-    fp=sys.stdout,
-    output_format="json",
-    csv_columns=None,
-    csv_include_header=True,
-    csv_escape_comma=False,
-):
+    input_data: Sequence[str],
+    config_file: str | None = None,
+    input_type: str = "ip",
+    fp: TextIO = sys.stdout,
+    output_format: str = "json",
+    csv_columns: Sequence[str] | None = None,
+    csv_include_header: bool = True,
+    csv_escape_comma: bool = False,
+) -> None:
     config = Config()
     config.load(filename=config_file)
 
-    geoip_db = GeoIPDB.instance()
     geoip_db.setup_dbs(**config["geoip"]["dbs"])
+    iplocate_db.setup_dbs(**config["iplocate"]["dbs"])
 
     data = parse_input_data(input_data, input_type)
     log.info("# of input data: %d", len(data))

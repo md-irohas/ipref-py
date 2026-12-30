@@ -1,3 +1,4 @@
+import csv
 import io
 import json
 
@@ -5,6 +6,7 @@ import pytest
 
 from ipref.config import Config
 from ipref.data.geoip import GeoIPDB
+from ipref.data.iplocate import IPLocateDB
 from ipref.lookup import (
     INPUT_TYPES,
     OUTPUT_FORMATS,
@@ -135,14 +137,14 @@ def runner(config):
     db = GeoIPDB.instance()
     db.setup_dbs(**config["geoip"]["dbs"])
 
-    yield Runner(config)
-
-    db.clear_dbs()
+    return Runner(config)
 
 
 @pytest.fixture
 def ips():
-    return ["192.0.2.0", "not-ip"]
+    # A public IP with a reverse name and an entry in the ISP test DB, a
+    # non-public IP without either, and a non-IP input.
+    return ["8.8.8.8", "192.0.2.0", "not-ip"]
 
 
 def test__lookup_geoip_db(runner):
@@ -156,45 +158,110 @@ def results(ips):
 
 
 def test_runner__init_results(runner, ips):
-    assert len(runner._init_results(ips)) == 2
+    assert len(runner._init_results(ips)) == len(ips)
 
 
 def test_runner__lookup_dns(runner, results):
+    def reverse_names():
+        return [result.dns.reverse_name for result in results]
+
     runner.config["dns"]["reverse_name"]["enabled"] = False
     assert runner._lookup_dns(results) is False
+    assert reverse_names() == [None, None, None]
 
     runner.config["dns"]["reverse_name"]["enabled"] = True
+    assert runner._lookup_dns(results, skip_dns_lookup_reverse_name=True) is False
+    assert reverse_names() == [None, None, None]
+
     assert runner._lookup_dns(results) is True
+    assert reverse_names() == ["dns.google.", None, None]
 
 
 def test_runner__lookup_geoip_dbs(runner, results):
     assert runner._lookup_geoip_dbs(results) is True
 
+    assert [result.geoip.isp is not None for result in results] == [True, False, False]
+    # country is not configured in TEST_CONFIG.
+    assert [result.geoip.country for result in results] == [None, None, None]
+
 
 def test_runner_lookup(runner, ips):
-    runner.lookup(ips)
+    results = runner.lookup(ips)
+
+    assert [result.meta.raw_input for result in results] == ips
 
 
-def test_runner_dump_as_json(runner, results):
-    runner.dump_as_json(results)
+def test_runner_dump_as_json(runner, results, ips):
+    fp = io.StringIO()
+    runner.dump_as_json(results, fp=fp)
+
+    data = json.loads(fp.getvalue())
+    assert [item["meta"]["raw_input"] for item in data] == ips
 
 
-def test_runner_dump_as_json_lines(runner, results):
-    runner.dump_as_json_lines(results)
+def test_runner_dump_as_json_lines(runner, results, ips):
+    fp = io.StringIO()
+    runner.dump_as_json_lines(results, fp=fp)
+
+    data = [json.loads(line) for line in fp.getvalue().splitlines()]
+    assert [item["meta"]["raw_input"] for item in data] == ips
 
 
-def test_runner_dump_as_csv(runner, results):
-    runner.dump_as_csv(results)
+def test_runner_dump_as_csv(runner, results, ips):
+    fp = io.StringIO()
+    runner.dump_as_csv(results, fp=fp)
+
+    rows = list(csv.reader(io.StringIO(fp.getvalue())))
+    # The header falls back to output.columns in the config.
+    assert rows[0] == runner.config["output"]["columns"]
+    assert [row[0] for row in rows[1:]] == ips
 
 
-def test_runner_dump(runner, results):
-    runner.dump(results, output_format="json")
-    runner.dump(results, output_format="jsonl")
-    runner.dump(results, output_format="csv")
-    runner.dump(results, output_format="tsv")
+def _dump(runner, results, output_format):
+    fp = io.StringIO()
+    runner.dump(results, fp=fp, output_format=output_format)
+    return fp.getvalue()
+
+
+def test_runner_dump(runner, results, ips):
+    columns = runner.config["output"]["columns"]
+
+    assert len(json.loads(_dump(runner, results, "json"))) == len(ips)
+    assert len(_dump(runner, results, "jsonl").splitlines()) == len(ips)
+    assert _dump(runner, results, "csv").splitlines()[0] == ",".join(columns)
+    assert _dump(runner, results, "tsv").splitlines()[0] == "\t".join(columns)
 
     with pytest.raises(ValueError):
         runner.dump(results, output_format="not-supported")
+
+
+def test_runner__lookup_iplocate_dbs(config):
+    IPLocateDB.instance().setup_dbs(country="tests/iplocate/ip-to-country-test.mmdb")
+
+    results = Runner(config).lookup(["192.0.2.1", "203.0.113.1", "not-ip"], skip_dns_lookup_reverse_name=True)
+
+    assert [result["iplocate.country.country_code"] for result in results] == ["JP", None, None]
+    # asn is not configured.
+    assert [result.to_dict()["iplocate"]["asn"] for result in results] == [None, None, None]
+
+
+def test_run_with_iplocate():
+    fp = io.StringIO()
+    columns = ["meta.raw_input", "iplocate.country.country_name", "iplocate.asn.asn", "iplocate.asn.org"]
+    run(
+        ["192.0.2.1", "2001:db8::1"],
+        config_file=TEST_CONFIG_FULL,
+        fp=fp,
+        output_format="csv",
+        csv_columns=columns,
+        csv_include_header=False,
+        csv_escape_comma=True,
+    )
+
+    assert fp.getvalue().splitlines() == [
+        "192.0.2.1,Japan,64496,Example<comma> Inc.",
+        "2001:db8::1,United States,64497,Example Org",
+    ]
 
 
 def test_parse_input_data(capsys, monkeypatch):
@@ -218,20 +285,20 @@ def test_run():
 
 
 def test_run_with_skip_dns_lookup_reverse_name():
-    with io.StringIO() as fp:
-        run(["1.1.1.1"], config_file=TEST_CONFIG, fp=fp)
-        result = fp.getvalue().lower()
-        assert "one.one.one.one." in result
+    fp = io.StringIO()
+    run(["1.1.1.1"], config_file=TEST_CONFIG, fp=fp)
+    result = fp.getvalue().lower()
+    assert "one.one.one.one." in result
 
-    with io.StringIO() as fp:
-        run(["1.1.1.1"], config_file=TEST_CONFIG, fp=fp, csv_columns=["meta.raw_input", "dns.reverse_name"])
-        result = fp.getvalue().lower()
-        assert "one.one.one.one." in result
+    fp = io.StringIO()
+    run(["1.1.1.1"], config_file=TEST_CONFIG, fp=fp, csv_columns=["meta.raw_input", "dns.reverse_name"])
+    result = fp.getvalue().lower()
+    assert "one.one.one.one." in result
 
-    with io.StringIO() as fp:
-        run(["1.1.1.1"], config_file=TEST_CONFIG, fp=fp, csv_columns=["meta.raw_input"])
-        result = fp.getvalue().lower()
-        assert "one.one.one.one." not in result
+    fp = io.StringIO()
+    run(["1.1.1.1"], config_file=TEST_CONFIG, fp=fp, csv_columns=["meta.raw_input"])
+    result = fp.getvalue().lower()
+    assert "one.one.one.one." not in result
 
 
 @pytest.mark.parametrize(
@@ -244,32 +311,34 @@ def test_run_with_skip_dns_lookup_reverse_name():
     ),
 )
 def test_run_with_full(output_format):
-    with io.StringIO() as fp:
-        run(TEST_IP_LIST, config_file=TEST_CONFIG_FULL, fp=fp, output_format=output_format)
+    fp = io.StringIO()
+    run(TEST_IP_LIST, config_file=TEST_CONFIG_FULL, fp=fp, output_format=output_format)
 
-        result = fp.getvalue().lower()
-        for word in [
-            "public",
-            "in-addr.arpa",
-            "Asia",
-            "JP",
-            "Japan",
-            "35.68536",
-            "139.75309",
-            "True",
-            # "False",  # False is not found in anonymous_ip database
-            "Cable/DSL",
-            "15169",
-            "Google Inc.",
-            "maxmind.com",
-            "Europe",
-            "GB",
-            "United Kingdom",
-            "Boxford",
-            "OX1",
-            "1221",
-            "Telstra Pty Ltd",
-            "Telstra Internet",
-            "error",
-        ]:
-            assert word.lower() in result
+    result = fp.getvalue().lower()
+    for word in [
+        "public",
+        "in-addr.arpa",
+        "Asia",
+        "JP",
+        "Japan",
+        "35.68536",
+        "139.75309",
+        "True",
+        # "False",  # False is not found in anonymous_ip database
+        "2025-04-14",  # anonymous_plus.network_last_seen
+        "West Berkshire",  # subdivisions.most_specific
+        "Cable/DSL",
+        "15169",
+        "Google Inc.",
+        "maxmind.com",
+        "Europe",
+        "GB",
+        "United Kingdom",
+        "Boxford",
+        "OX1",
+        "1221",
+        "Telstra Pty Ltd",
+        "Telstra Internet",
+        "error",
+    ]:
+        assert word.lower() in result

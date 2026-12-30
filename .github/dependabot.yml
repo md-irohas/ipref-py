@@ -18,9 +18,15 @@ updates:
     schedule:
       interval: "weekly"
     target-branch: "develop"
+    # Only change version requirements when a new release falls outside the current range.
+    versioning-strategy: increase-if-necessary
     labels: ["dependencies"]
     commit-message:
       prefix: "build"
+    # Skip releases published within the last 7 days.
+    # Keep in sync with `exclude-newer` in pyproject.toml.
+    cooldown:
+      default-days: 7
     groups:
       # Group development dependencies into a single pull request.
       dev-dependencies:
