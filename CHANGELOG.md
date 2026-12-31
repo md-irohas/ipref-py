@@ -2,6 +2,11 @@
 
 ## v0
 
+### v0.5
+
+- v0.5.0 / 2026-12-31
+    - feat: support IPinfo's free IP to Country ASN and Lite databases (CLI/WEB)
+
 ### v0.4
 
 - v0.4.0 / 2026-12-30
