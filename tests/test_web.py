@@ -42,6 +42,11 @@ def test_get_header_name(app):
 
 def test_escape_column():
     assert escape_column(None) == "-"
+    assert escape_column("") == "-"
+    assert escape_column([]) == "-"
+    # Falsy values which are not missing.
+    assert escape_column(False) is False
+    assert escape_column(0) == 0
     assert escape_column({"foo", "bar"}) in (
         "foo bar",
         "bar foo",
@@ -72,6 +77,38 @@ def test_columns_in_request(app):
         },
     ):
         assert columns_in_request() == ["meta.raw_input"]
+
+
+@pytest.mark.parametrize(
+    "column",
+    (
+        "__class__.__init__.__globals__",
+        "geoip.city.__class__.__init__.__globals__",
+        "meta._attr",
+        "meta..raw_input",
+        "to_dict",
+        "meta.raw_input.upper",
+        # A valid attribute that `web.search` does not offer.
+        "geoip.city.location.metro_code",
+        "",
+    ),
+)
+def test_invalid_column(client, column):
+    resp = client.post("/search", data={"data": "192.0.2.0", column: "on"})
+    assert resp.status_code == 400
+
+    with Path("tests/data/ip-list.txt").open("rb") as f:
+        resp = client.post("/api/v1/search", data={"data": f, "columns": f"meta.raw_input,{column}"})
+    assert resp.status_code == 400
+
+
+def test_all_configured_columns(app_full):
+    search = app_full.config["IPREF"]["web"]["search"]
+    columns = [item["data"] for category in search for item in category["items"]]
+
+    with Path("tests/data/ip-list.txt").open("rb") as f:
+        resp = app_full.test_client().post("/api/v1/search", data={"data": f, "columns": ",".join(columns)})
+    assert resp.status_code == 200
 
 
 def test_data_in_request(app):
@@ -213,6 +250,14 @@ def test_web_search_post_with_ipinfo_lite_country_name_has_no_flag(client_full):
     assert res.status_code == 200
     assert "Japan" in res.text
     assert "🇯🇵" not in res.text
+
+
+@pytest.mark.parametrize("column", ("iplocate.asn.domain", "ipinfo.country_asn.as_domain"))
+def test_web_search_post_with_empty_value(client_full, column):
+    # The test databases store an empty string for the domain of this network.
+    res = client_full.post("/search", data={"data": "2001:db8::1", column: "on"})
+    assert res.status_code == 200
+    assert '<td class="text-center">-</td>' in res.text
 
 
 def test_web_search_post(client):
