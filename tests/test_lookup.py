@@ -6,6 +6,7 @@ import pytest
 
 from ipref.config import Config
 from ipref.data.geoip import GeoIPDB
+from ipref.data.ipinfo import IPinfoDB
 from ipref.data.iplocate import IPLocateDB
 from ipref.lookup import (
     INPUT_TYPES,
@@ -261,6 +262,42 @@ def test_run_with_iplocate():
     assert fp.getvalue().splitlines() == [
         "192.0.2.1,Japan,64496,Example<comma> Inc.",
         "2001:db8::1,United States,64497,Example Org",
+    ]
+
+
+def test_runner__lookup_ipinfo_dbs(config):
+    IPinfoDB.instance().setup_dbs(country_asn="tests/ipinfo/country-asn-test.mmdb")
+
+    results = Runner(config).lookup(["192.0.2.1", "203.0.113.1", "not-ip"], skip_dns_lookup_reverse_name=True)
+
+    assert [result["ipinfo.country_asn.country"] for result in results] == ["JP", None, None]
+    # lite is not configured.
+    assert [result.to_dict()["ipinfo"]["lite"] for result in results] == [None, None, None]
+
+
+def test_run_with_ipinfo():
+    fp = io.StringIO()
+    columns = [
+        "meta.raw_input",
+        "ipinfo.country_asn.country_name",
+        "ipinfo.country_asn.asn",
+        "ipinfo.country_asn.as_name",
+        "ipinfo.lite.country",
+        "ipinfo.lite.as_domain",
+    ]
+    run(
+        ["192.0.2.1", "2001:db8::1"],
+        config_file=TEST_CONFIG_FULL,
+        fp=fp,
+        output_format="csv",
+        csv_columns=columns,
+        csv_include_header=False,
+        csv_escape_comma=True,
+    )
+
+    assert fp.getvalue().splitlines() == [
+        "192.0.2.1,Japan,AS64496,Example<comma> Inc.,Japan,example.com",
+        "2001:db8::1,United States,AS64497,Example Org,United States,",
     ]
 
 

@@ -5,6 +5,7 @@ import pytest
 from ipref.config import Config
 from ipref.data.dns import get_nameservers, set_nameservers
 from ipref.data.geoip import GeoIPDB
+from ipref.data.ipinfo import IPinfoDB
 from ipref.data.iplocate import IPLocateDB
 from ipref.web import create_app
 
@@ -36,6 +37,7 @@ def reset_global_state():
     set_nameservers(nameservers)
     GeoIPDB.instance().clear_dbs()
     IPLocateDB.instance().clear_dbs()
+    IPinfoDB.instance().clear_dbs()
 
 
 @pytest.fixture

@@ -23,6 +23,7 @@ from .__main__ import setup_logger
 from .config import Config
 from .data.dns import get_nameservers, set_nameservers
 from .data.geoip import GeoIPDB
+from .data.ipinfo import IPinfoDB
 from .data.iplocate import IPLocateDB
 from .lookup import Runner
 from .util import get_dot_item, is_in, split_data, unixtime_to_datetime
@@ -61,6 +62,8 @@ def create_app(debug: bool = False, test_config: Mapping[str, Any] | None = None
     geoip_db.setup_dbs(**config["geoip"]["dbs"])
     iplocate_db = IPLocateDB.instance()
     iplocate_db.setup_dbs(**config["iplocate"]["dbs"])
+    ipinfo_db = IPinfoDB.instance()
+    ipinfo_db.setup_dbs(**config["ipinfo"]["dbs"])
 
     return app
 
@@ -96,12 +99,13 @@ def make_flag(cc: str | None) -> str:
 def get_data_providers() -> list[tuple[str, str]]:
     """Return the providers of the loaded databases as (name, URL) pairs.
 
-    The footer links to them. GeoLite and IPLocate require attribution, and
-    GeoIP2 is shown in the same way for consistency.
+    The footer links to them. GeoLite, IPLocate and IPinfo require attribution,
+    and GeoIP2 is shown in the same way for consistency.
     """
     providers = (
         ("MaxMind", "https://www.maxmind.com", GeoIPDB),
         ("IPLocate.io", "https://iplocate.io", IPLocateDB),
+        ("IPinfo", "https://ipinfo.io", IPinfoDB),
     )
     return [(name, url) for name, url, db in providers if db.instance().metadata]
 
@@ -147,6 +151,11 @@ def get_metadata() -> dict[str, str]:
     iplocate_db = IPLocateDB.instance()
     for k, v in iplocate_db.metadata.items():
         data[f"iplocate.{k}"] = unixtime_to_datetime(v.build_epoch).isoformat()
+
+    # IPinfo
+    ipinfo_db = IPinfoDB.instance()
+    for k, v in ipinfo_db.metadata.items():
+        data[f"ipinfo.{k}"] = unixtime_to_datetime(v.build_epoch).isoformat()
 
     return data
 

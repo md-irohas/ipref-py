@@ -5,8 +5,8 @@
 
 
 `ipref-py` is a simple utility to look up IP addresses in MaxMind's
-downloadable GeoIP databases and IPLocate's free databases, from the command
-line or from a web browser.
+downloadable GeoIP databases, IPLocate's free databases, and IPinfo's free
+databases, from the command line or from a web browser.
 
 I often need to look up geolocation data for large numbers of IP addresses in
 my research, but the existing tools did not fit that workflow well.
@@ -20,6 +20,7 @@ Main features:
 
 - Look up IP addresses in MaxMind's GeoIP databases.
 - Look up IP addresses in IPLocate's free databases.
+- Look up IP addresses in IPinfo's free databases.
 - Resolve hostnames of IP addresses by reverse DNS lookups.
 - A command-line tool and a simple web interface.
 - Configuration via YAML files.
@@ -67,6 +68,7 @@ The following configuration templates are available:
 - All options: https://github.com/md-irohas/ipref-py/blob/main/ipref/config.example.yaml
 - GeoLite: https://github.com/md-irohas/ipref-py/blob/main/ipref/config-geolite.example.yaml
 - IPLocate: https://github.com/md-irohas/ipref-py/blob/main/ipref/config-iplocate.example.yaml
+- IPinfo: https://github.com/md-irohas/ipref-py/blob/main/ipref/config-ipinfo.example.yaml
 
 Configuration files are loaded from the following paths:
 
@@ -89,9 +91,10 @@ $ vim ~/.config/ipref.yaml
 ### Databases
 
 `ipref-py` does not include any database. Download the MMDB files you need and
-set their paths in the configuration file. MaxMind's and IPLocate's databases
-can be used on their own or together. Then list the columns you need in
-`output.columns` and `web.search`; the configuration templates show all of them.
+set their paths in the configuration file. MaxMind's, IPLocate's, and IPinfo's
+databases can be used on their own or together. Then list the columns you need
+in `output.columns` and `web.search`; the configuration templates show all of
+them.
 
 
 #### GeoIP
@@ -150,6 +153,36 @@ iplocate:
 
 The available names are `country` and `asn`, and their columns start with
 `iplocate.<name>.`.
+
+
+#### IPinfo
+
+IPinfo offers paid and free databases for looking up location and network
+information by IP address.
+
+- **Paid databases** are unsupported.
+- **Free databases** supported by `ipref-py` are
+  [IPinfo Lite](https://ipinfo.io/products/free-ip-database) (`ipinfo_lite.mmdb`)
+  and the legacy IP to Country ASN database (`country_asn.mmdb`).
+  They require an IPinfo account to download and are licensed under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  IPinfo requires attribution with a link to [IPinfo](https://ipinfo.io)
+  wherever the data is used.
+
+The web interface links to IPinfo in the footer when an IPinfo database is loaded.
+
+To use IPinfo Lite (or the legacy IP to Country ASN database), configure
+`ipinfo.dbs` as follows.
+
+```yaml
+ipinfo:
+  dbs:
+    lite: /path/to/ipinfo_lite.mmdb
+    # country_asn: /path/to/country_asn.mmdb
+```
+
+The available names are `lite` and `country_asn`, and their columns start with
+`ipinfo.<name>.`.
 
 
 ## CLI Examples
