@@ -83,10 +83,11 @@ def get_header_name(s: str) -> str:
 
 
 def escape_column(s: Any) -> Any:
-    if s is None:
-        return "-"
     if isinstance(s, (set, list)):
-        return " ".join(s)
+        s = " ".join(s)
+    # Some databases store an empty string, instead of omitting the field, for a missing value.
+    if s is None or s == "":
+        return "-"
     return s
 
 

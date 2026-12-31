@@ -42,6 +42,11 @@ def test_get_header_name(app):
 
 def test_escape_column():
     assert escape_column(None) == "-"
+    assert escape_column("") == "-"
+    assert escape_column([]) == "-"
+    # Falsy values which are not missing.
+    assert escape_column(False) is False
+    assert escape_column(0) == 0
     assert escape_column({"foo", "bar"}) in (
         "foo bar",
         "bar foo",
@@ -213,6 +218,14 @@ def test_web_search_post_with_ipinfo_lite_country_name_has_no_flag(client_full):
     assert res.status_code == 200
     assert "Japan" in res.text
     assert "🇯🇵" not in res.text
+
+
+@pytest.mark.parametrize("column", ("iplocate.asn.domain", "ipinfo.country_asn.as_domain"))
+def test_web_search_post_with_empty_value(client_full, column):
+    # The test databases store an empty string for the domain of this network.
+    res = client_full.post("/search", data={"data": "2001:db8::1", column: "on"})
+    assert res.status_code == 200
+    assert '<td class="text-center">-</td>' in res.text
 
 
 def test_web_search_post(client):
