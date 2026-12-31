@@ -1,0 +1,146 @@
+############################################################################
+# 'ipref' and 'ipref-web' configuration template file for IPinfo
+#
+#   See config.example.yaml for full documentation.
+#
+############################################################################
+
+version: 2
+
+############################################################################
+# DNS lookups [CLI/WEB]
+############################################################################
+dns:
+  reverse_name:
+    enabled: false
+    timeout: 5
+    num_workers: 10
+    nameservers: null
+    # nameservers:
+    #   - "8.8.8.8"
+    #   - "8.8.4.4"
+
+############################################################################
+# IPinfo's free databases [CLI/WEB]
+############################################################################
+ipinfo:
+  dbs:
+    # IPinfo Lite (current free database)
+    lite: /path/to/ipinfo_lite.mmdb
+    # IPinfo IP to Country ASN (legacy free database)
+    # country_asn: /path/to/country_asn.mmdb
+
+############################################################################
+# Output [CLI]
+############################################################################
+output:
+  # [csv/tsv] List of output columns.
+  columns:
+    # Meta
+    - meta.raw_input
+    # - meta.ip_address
+    - meta.ip_address_types
+
+    # DNS
+    # - dns.reverse_name
+
+    # IPinfo Lite
+    # - ipinfo.lite.continent_code
+    # - ipinfo.lite.continent
+    - ipinfo.lite.country_code
+    - ipinfo.lite.country
+    - ipinfo.lite.asn
+    - ipinfo.lite.as_name
+    # - ipinfo.lite.as_domain
+
+    # IPinfo IP to Country ASN (legacy)
+    # - ipinfo.country_asn.continent
+    # - ipinfo.country_asn.continent_name
+    # - ipinfo.country_asn.country
+    # - ipinfo.country_asn.country_name
+    # - ipinfo.country_asn.asn
+    # - ipinfo.country_asn.as_name
+    # - ipinfo.country_asn.as_domain
+
+
+############################################################################
+# Web
+############################################################################
+web:
+  # Web title.
+  title: ipref
+
+  # Search checkboxes.
+  search:
+    - name: Meta
+      items:
+        - label: Input
+          checked: true
+          data: meta.raw_input
+        - label: IP Addr.
+          checked: false
+          data: meta.ip_address
+        - label: IP Types
+          checked: true
+          data: meta.ip_address_types
+
+    # - name: DNS
+    #   items:
+    #     - label: Reverse Name
+    #       checked: false
+    #       data: dns.reverse_name
+
+    - name: IPinfo Lite
+      items:
+        - label: Continent Code
+          checked: false
+          data: ipinfo.lite.continent_code
+        - label: Continent
+          checked: false
+          data: ipinfo.lite.continent
+        - label: Country Code
+          checked: true
+          data: ipinfo.lite.country_code
+        - label: Country
+          checked: true
+          data: ipinfo.lite.country
+        - label: AS Number
+          checked: true
+          data: ipinfo.lite.asn
+        - label: AS Name
+          checked: true
+          data: ipinfo.lite.as_name
+        - label: AS Domain
+          checked: false
+          data: ipinfo.lite.as_domain
+
+    # - name: IPinfo Country ASN
+    #   items:
+    #     - label: Continent Code
+    #       checked: false
+    #       data: ipinfo.country_asn.continent
+    #     - label: Continent
+    #       checked: false
+    #       data: ipinfo.country_asn.continent_name
+    #     - label: Country Code
+    #       checked: true
+    #       data: ipinfo.country_asn.country
+    #     - label: Country
+    #       checked: true
+    #       data: ipinfo.country_asn.country_name
+    #     - label: AS Number
+    #       checked: true
+    #       data: ipinfo.country_asn.asn
+    #     - label: AS Name
+    #       checked: true
+    #       data: ipinfo.country_asn.as_name
+    #     - label: AS Domain
+    #       checked: false
+    #       data: ipinfo.country_asn.as_domain
+
+    # The following items are special flags [v2-]
+    - name: Misc
+      items:
+        - label: Include National Flags in Country Code
+          checked: true
+          data: misc.include_national_flags
