@@ -305,7 +305,7 @@ $ curl -X POST -F columns=meta.raw_input,meta.ip_address_types -F data=@path/to/
 ```
 
 - `columns`: List of column names separated by commas (,).
-  See the `output.columns` values in [ipref/config.example.yaml](ipref/config.example.yaml) for the available column names.
+  Only the columns listed in `web.search` are available; other names are rejected with status 400.
   If omitted, the items whose `checked` values are true in `web.search` are used by default.
 - `data`: Path to a file containing a list of IP addresses separated by newlines (\n).
 - `csv_noheader`: If set to 1, the CSV header is not printed (default: 0).

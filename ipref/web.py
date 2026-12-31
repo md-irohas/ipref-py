@@ -128,8 +128,19 @@ def register_context_processor() -> dict[str, Any]:
 ############################################################################
 
 
+def validate_columns(columns: list[str]) -> list[str]:
+    # A column is resolved as a chain of attribute names, so an arbitrary one can reach
+    # server-side data (e.g. through `__class__`). Only the columns that the
+    # administrator offers in `web.search` are allowed.
+    allowed = {item["data"] for category in config["web"]["search"] for item in category["items"]}
+    if not allowed.issuperset(columns):
+        abort(400)
+    return columns
+
+
 def columns_in_request() -> list[str]:
-    return [key for key, value in request.form.items() if key != "data" and not key.startswith("misc.") and value == "on"]
+    columns = [key for key, value in request.form.items() if key != "data" and not key.startswith("misc.") and value == "on"]
+    return validate_columns(columns)
 
 
 def data_in_request() -> list[str]:
@@ -197,7 +208,7 @@ def apiv1_columns() -> list[str]:
     if "columns" in request.form:
         columns = request.form["columns"].split(",")
         columns = map(lambda x: x.strip(), columns)
-        return list(columns)
+        return validate_columns(list(columns))
     else:
         columns = []
         for category in config["web"]["search"]:
