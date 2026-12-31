@@ -18,9 +18,8 @@ attackers and may also violate the terms of use or licenses of the databases.
 
 Main features:
 
-- Look up IP addresses in MaxMind's GeoIP databases.
-- Look up IP addresses in IPLocate's free databases.
-- Look up IP addresses in IPinfo's free databases.
+- Look up IP addresses in MaxMind's GeoIP databases, and in IPLocate's and
+  IPinfo's free databases.
 - Resolve hostnames of IP addresses by reverse DNS lookups.
 - A command-line tool and a simple web interface.
 - Configuration via YAML files.
@@ -160,7 +159,8 @@ The available names are `country` and `asn`, and their columns start with
 IPinfo offers paid and free databases for looking up location and network
 information by IP address.
 
-- **Paid databases** are unsupported.
+- **Paid databases** are unsupported, but will be supported
+  ([#41](https://github.com/md-irohas/ipref-py/issues/41)).
 - **Free databases** supported by `ipref-py` are
   [IPinfo Lite](https://ipinfo.io/products/free-ip-database) (`ipinfo_lite.mmdb`)
   and the legacy IP to Country ASN database (`country_asn.mmdb`).
@@ -168,6 +168,7 @@ information by IP address.
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
   IPinfo requires attribution with a link to [IPinfo](https://ipinfo.io)
   wherever the data is used.
+  Note that IPinfo no longer offers the legacy database to new users.
 
 The web interface links to IPinfo in the footer when an IPinfo database is loaded.
 
