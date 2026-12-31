@@ -4,6 +4,10 @@
 
 ### v0.5
 
+- v0.5.1 / 2026-12-31
+    - fix: fix information disclosure through the `columns` parameter of the search API (GHSA-82h4-pmj3-3rp9) (WEB)
+    - fix: accept only the columns listed in `web.search` in the web interface and the search API (WEB)
+    - fix: show "-" for empty values in the web interface (WEB)
 - v0.5.0 / 2026-12-31
     - feat: support IPinfo's free IP to Country ASN and Lite databases (CLI/WEB)
 
