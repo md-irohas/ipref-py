@@ -32,7 +32,7 @@ iplocate:
 # Output [CLI]
 ############################################################################
 output:
-  # [csv/tsv] List of output columns.
+  # [csv/tsv/table] List of output columns.
   columns:
     # Meta
     - meta.raw_input
@@ -63,7 +63,8 @@ web:
   # Web title.
   title: ipref
 
-  # Search checkboxes.
+  # Search checkboxes. Their labels are also used as table headers by
+  # 'ipref -O table --table-header label'.
   search:
     - name: Meta
       items:

@@ -100,7 +100,7 @@ geoip:
 #
 ############################################################################
 output:
-  # [csv/tsv] List of output columns.
+  # [csv/tsv/table] List of output columns.
   # To add a column, uncomment the following lines. To remove a column, comment
   # out the following lines.
   # For localized names, replace 'names.en' with another locale (e.g. 'names.ja').
@@ -278,7 +278,8 @@ web:
   # Web title.
   title: ipref
 
-  # Search checkboxes.
+  # Search checkboxes. Their labels are also used as table headers by
+  # 'ipref -O table --table-header label'.
   # Only commonly used items are listed here. To add another one, pick a key from
   # 'output.columns' above and add an entry to the 'items' list of a category:
   #

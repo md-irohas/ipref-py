@@ -23,7 +23,7 @@ Main features:
 - Resolve hostnames of IP addresses by reverse DNS lookups.
 - A command-line tool and a simple web interface.
 - Configuration via YAML files.
-- Flexible output formats (JSON, JSON-Lines, CSV, TSV).
+- Flexible output formats (JSON, JSON-Lines, CSV, TSV, table).
 
 
 ## Requirements
@@ -194,8 +194,9 @@ The available names are `lite` and `country_asn`, and their columns start with
 $ ipref --help
 
 usage: ipref [-h] [-v] [-d] [-c CONFIG] [-I {ip,file}]
-             [-O {tsv,json,jsonl,csv}] [--csv-columns CSV_COLUMNS]
-             [--csv-exclude-header] [--csv-escape-comma]
+             [-O {tsv,json,jsonl,csv,table}] [--columns COLUMNS]
+             [--exclude-header] [--table-header {key,label,short}]
+             [--csv-escape-comma]
              [items ...]
 
 positional arguments:
@@ -210,12 +211,18 @@ options:
                         path to config file. (default: None)
   -I {ip,file}, --input-type {ip,file}
                         input type. (default: ip)
-  -O {tsv,json,jsonl,csv}, --output-format {tsv,json,jsonl,csv}
+  -O {tsv,json,jsonl,csv,table}, --output-format {tsv,json,jsonl,csv,table}
                         output format. (default: json)
-  --csv-columns CSV_COLUMNS
-                        [csv|tsv] output columns separated by comma (,).
+  --columns COLUMNS, --csv-columns COLUMNS
+                        [csv|tsv|table] output columns separated by comma (,).
                         (default: None)
-  --csv-exclude-header  [csv|tsv] exclude a csv header. (default: False)
+  --exclude-header, --csv-exclude-header
+                        [csv|tsv|table] exclude a header (and the number of
+                        rows of a table). (default: False)
+  --table-header {key,label,short}
+                        [table] column headers: column names (key), labels in
+                        web.search (label), or the last part of column names
+                        (short). (default: key)
   --csv-escape-comma    [csv|tsv] replace commas (,) to <comma> (useful when
                         using commands such as 'cut'). (default: False)
 ```
@@ -235,7 +242,7 @@ meta.raw_input,meta.ip_address_types,geoip.city.continent.names.en,geoip.city.co
 
 ### Example-2: Flexible output
 
-You can specify which columns are printed in the CSV/TSV formats.
+You can specify which columns are printed in the CSV/TSV/table formats.
 See the `output.columns` section in `config.example.yaml` for the list of column names.
 
 ```sh
@@ -246,6 +253,21 @@ meta.raw_input,geoip.city.country.name
 ```
 
 You can also set the columns in the configuration file.
+
+The table format is easier to read in a terminal. Column names make it wide, so
+`--table-header` can shorten the headers: `label` uses the labels in
+`web.search`, and `short` uses the last part of the column names (ignoring
+`.names.<locale>`). Columns without a label, or sharing a header, are shown with
+their column names.
+
+```sh
+$ ipref -O table --table-header short --columns meta.raw_input,geoip.city.country.iso_code,geoip.city.country.names.en,geoip.asn.autonomous_system_number "1.1.1.1" "8.8.8.8"
+ raw_input | iso_code |    country    | as_number
+-----------+----------+---------------+-----------
+ 1.1.1.1   |          |               |     13335
+ 8.8.8.8   | US       | United States |     15169
+(2 rows)
+```
 
 
 ### Example-3: Bulk search

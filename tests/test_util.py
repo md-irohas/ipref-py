@@ -3,7 +3,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from ipref.util import get_dot_item, ip_address_types, is_in, is_ip_address, split_data, unixtime_to_datetime
+from ipref.util import (
+    format_table,
+    get_dot_item,
+    ip_address_types,
+    is_in,
+    is_ip_address,
+    short_column_name,
+    split_data,
+    unixtime_to_datetime,
+)
 
 
 def test_ip_address():
@@ -63,3 +72,51 @@ def test_is_in():
     assert is_in("foo", ["fizz", "buzz"]) is False
     assert is_in("foo", None, ["fizz", "buzz"]) is False
     assert is_in("foo", None, None) is False
+
+
+@pytest.mark.parametrize(
+    ("column", "name"),
+    (
+        ("meta.raw_input", "raw_input"),
+        ("geoip.city.country.names.en", "country"),
+        ("geoip.city.city.names.pt-BR", "city"),
+        ("geoip.city.country.iso_code", "iso_code"),
+    ),
+)
+def test_short_column_name(column, name):
+    assert short_column_name(column) == name
+
+
+def test_format_table():
+    table = format_table(["name", "asn"], [["a", 13335], [None, 1]])
+    assert table == (
+        " name |  asn\n"
+        "------+-------\n"
+        " a    | 13335\n"
+        "      |     1\n"
+        "(2 rows)\n"
+    )  # fmt: skip
+
+
+def test_format_table_without_header():
+    assert format_table(["long_header", "b"], [["a", True]], include_header=False) == " a | True\n"
+
+
+def test_format_table_wide_and_control_characters():
+    table = format_table(["v"], [["東京"], ["a\n\x1bb"]])
+    assert table.splitlines() == [
+        "    v",
+        "----------",
+        " 東京",
+        " a\\n\\x1bb",
+        "(2 rows)",
+    ]
+
+
+def test_format_table_combining_character():
+    # "e" followed by a combining acute accent takes a single column.
+    assert format_table(["v"], [["e\u0301"], ["ab"]]).splitlines()[1] == "----"
+
+
+def test_format_table_single_row():
+    assert format_table(["a"], [["b"]]).splitlines()[-1] == "(1 row)"

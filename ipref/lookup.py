@@ -3,6 +3,7 @@ import ipaddress
 import json
 import logging
 import sys
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from types import SimpleNamespace
 from typing import Any, TextIO
@@ -13,10 +14,11 @@ from .data.dns import dns_reverse_lookups, get_nameservers, set_nameservers
 from .data.geoip import GeoIPDB
 from .data.ipinfo import IPinfoDB
 from .data.iplocate import IPLocateDB
-from .util import get_dot_item, ip_address_types, is_in, split_data
+from .util import format_table, get_dot_item, ip_address_types, is_in, short_column_name, split_data
 
 INPUT_TYPES = {"ip", "file"}
-OUTPUT_FORMATS = {"json", "jsonl", "csv", "tsv"}
+OUTPUT_FORMATS = {"json", "jsonl", "csv", "tsv", "table"}
+TABLE_HEADERS = ("key", "label", "short")
 
 # Names of MaxMind's GeoIP databases. Each name is used as a config key
 # (geoip.dbs.<name>), a `Result.geoip` attribute, and a `geoip2.database.Reader`
@@ -266,6 +268,38 @@ class Runner:
         for result in results:
             writer.writerow(result.to_row(columns, escape_comma))
 
+    def _table_headers(self, columns: Sequence[str], table_header: str) -> list[str]:
+        if table_header == "key":
+            return list(columns)
+        elif table_header == "label":
+            labels = {
+                item["data"]: item["label"] for category in self.config["web"].get("search", []) for item in category["items"]
+            }
+            names = {column: labels.get(column, column) for column in columns}
+        elif table_header == "short":
+            names = {column: short_column_name(column) for column in columns}
+        else:
+            raise ValueError(f"Invalid table_header: {table_header}")
+
+        # Columns sharing a header could not be told apart, so they keep their full names.
+        counts = Counter(names.values())
+        return [names[column] if counts[names[column]] == 1 else column for column in columns]
+
+    def dump_as_table(
+        self,
+        results: list[Result],
+        fp: TextIO = sys.stdout,
+        columns: Sequence[str] | None = None,
+        include_header: bool = True,
+        table_header: str = "key",
+    ) -> None:
+        if columns is None:
+            columns = self.config["output"]["columns"]
+
+        headers = self._table_headers(columns, table_header)
+        rows = [result.to_row(columns) for result in results]
+        fp.write(format_table(headers, rows, include_header=include_header))
+
     def dump(
         self,
         results: list[Result],
@@ -274,6 +308,7 @@ class Runner:
         csv_columns: Sequence[str] | None = None,
         csv_include_header: bool = True,
         csv_escape_comma: bool = False,
+        table_header: str = "key",
     ) -> None:
         if output_format == "json":
             self.dump_as_json(results, fp=fp)
@@ -287,6 +322,14 @@ class Runner:
                 delimiter="," if output_format == "csv" else "\t",
                 include_header=csv_include_header,
                 escape_comma=csv_escape_comma,
+            )
+        elif output_format == "table":
+            self.dump_as_table(
+                results,
+                fp=fp,
+                columns=csv_columns,
+                include_header=csv_include_header,
+                table_header=table_header,
             )
         else:
             raise ValueError(f"Invalid output_format: {output_format}")
@@ -319,6 +362,7 @@ def run(
     csv_columns: Sequence[str] | None = None,
     csv_include_header: bool = True,
     csv_escape_comma: bool = False,
+    table_header: str = "key",
 ) -> None:
     config = Config()
     config.load(filename=config_file)
@@ -352,4 +396,5 @@ def run(
         csv_columns=csv_columns,
         csv_include_header=csv_include_header,
         csv_escape_comma=csv_escape_comma,
+        table_header=table_header,
     )
