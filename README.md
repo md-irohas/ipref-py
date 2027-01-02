@@ -320,19 +320,21 @@ Template files for systemd (as a unit) and nginx (as a reverse proxy) are also a
 ### Example-6: API search with cURL
 
 You can retrieve geolocation data for IP addresses with the `curl` command (since v0.3.0).
-For now, the only output format is CSV (comma-separated values).
+Supported output formats are CSV (default), TSV, and JSON Lines.
 
 ```sh
 $ curl -X POST -F columns=meta.raw_input,meta.ip_address_types -F data=@path/to/ip-list.txt http://127.0.0.1:5000/api/v1/search?csv_noheader=1\&csv_nocomma=1
 ```
 
+- `format`: Output format: `csv`, `tsv`, or `jsonl` (default: `csv`).
 - `columns`: List of column names separated by commas (,).
   Only the columns listed in `web.search` are available; other names are rejected with status 400.
   If omitted, the items whose `checked` values are true in `web.search` are used by default.
+  For `jsonl`, all fields are always included, and `columns` only controls whether reverse DNS lookup is performed.
 - `data`: Path to a file containing a list of IP addresses separated by newlines (\n).
-- `csv_noheader`: If set to 1, the CSV header is not printed (default: 0).
-- `csv_nocomma`: If set to 1, commas in the output are replaced by '\<comma\>' (default: 0).
-  This is useful when you pass the results to commands such as `cut`.
+- `csv_noheader`: If set to 1, the CSV/TSV header is not printed (default: 0). Ignored for `jsonl`.
+- `csv_nocomma`: If set to 1, commas in CSV output are replaced by '\<comma\>' (default: 0).
+  This is useful when you pass the results to commands such as `cut`. Ignored for `tsv` and `jsonl`.
 
 
 ## Alternatives

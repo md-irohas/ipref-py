@@ -245,6 +245,38 @@ def apiv1_render_as_csv(
     return resp
 
 
+def apiv1_render_as_tsv(
+    columns: Sequence[str], data: Sequence[str], skip_dns_lookup_reverse_name: bool, include_header: bool
+) -> Response:
+    runner = Runner(config)
+    results = runner.lookup(data, skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name)
+
+    buffer = io.StringIO()
+    runner.dump_as_csv(
+        results,
+        fp=buffer,
+        columns=columns,
+        delimiter="\t",
+        include_header=include_header,
+    )
+
+    resp = make_response(buffer.getvalue(), 200)
+    resp.mimetype = "text/tab-separated-values"
+    return resp
+
+
+def apiv1_render_as_json_lines(data: Sequence[str], skip_dns_lookup_reverse_name: bool) -> Response:
+    runner = Runner(config)
+    results = runner.lookup(data, skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name)
+
+    buffer = io.StringIO()
+    runner.dump_as_json_lines(results, fp=buffer)
+
+    resp = make_response(buffer.getvalue(), 200)
+    resp.mimetype = "application/x-ndjson"
+    return resp
+
+
 @apiv1_bp.route("/search", methods=("POST",))
 def apiv1_search() -> Response:
     columns = apiv1_columns()
@@ -266,6 +298,18 @@ def apiv1_search() -> Response:
             skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name,
             include_header=csv_include_header,
             escape_comma=csv_escape_comma,
+        )
+    elif output_format == "tsv":
+        return apiv1_render_as_tsv(
+            columns,
+            data,
+            skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name,
+            include_header=csv_include_header,
+        )
+    elif output_format == "jsonl":
+        return apiv1_render_as_json_lines(
+            data,
+            skip_dns_lookup_reverse_name=skip_dns_lookup_reverse_name,
         )
     else:
         abort(400)
