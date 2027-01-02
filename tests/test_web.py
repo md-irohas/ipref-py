@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -469,6 +470,75 @@ def test_apiv1_search_invalid_csv_flag(client, query):
             data={"data": f, "columns": "meta.raw_input,meta.ip_address_types"},
         )
         assert resp.status_code == 400
+
+
+def test_apiv1_search_tsv(client):
+    path = Path("tests/data/ip-list.txt")
+    with path.open("rb") as f:
+        resp = client.post(
+            "/api/v1/search?format=tsv",
+            data={"data": f, "columns": "meta.raw_input,meta.ip_address_types"},
+        )
+    assert resp.status_code == 200
+    assert resp.mimetype == "text/tab-separated-values"
+    assert resp.get_data(as_text=True) == "meta.raw_input\tmeta.ip_address_types\n192.0.2.0\tprivate\n192.0.2.1\tprivate\n"
+
+    with path.open("rb") as f:
+        resp = client.post(
+            "/api/v1/search?format=tsv&csv_noheader=1",
+            data={"data": f, "columns": "meta.raw_input,meta.ip_address_types"},
+        )
+    assert resp.status_code == 200
+    assert resp.mimetype == "text/tab-separated-values"
+    assert resp.get_data(as_text=True) == "192.0.2.0\tprivate\n192.0.2.1\tprivate\n"
+
+
+def test_apiv1_search_tsv_ignores_nocomma(client_full):
+    path = Path("tests/data/ip-list.txt")
+    with path.open("rb") as f:
+        resp = client_full.post(
+            "/api/v1/search?format=tsv&csv_nocomma=1",
+            data={"data": f, "columns": "meta.raw_input,iplocate.asn.org"},
+        )
+    assert resp.status_code == 200
+    assert resp.mimetype == "text/tab-separated-values"
+    assert resp.get_data(as_text=True) == (
+        "meta.raw_input\tiplocate.asn.org\n192.0.2.0\tExample, Inc.\n192.0.2.1\tExample, Inc.\n"
+    )
+
+
+def test_apiv1_search_jsonl(client_full, mocker):
+    mock_dns = mocker.patch("ipref.lookup.dns_reverse_lookups", return_value={"192.0.2.0": "example.invalid."})
+    path = Path("tests/data/ip-list.txt")
+
+    # Without dns.reverse_name in columns: reverse DNS is skipped, all fields are returned.
+    with path.open("rb") as f:
+        resp = client_full.post(
+            "/api/v1/search?format=jsonl",
+            data={"data": f, "columns": "meta.raw_input"},
+        )
+    assert resp.status_code == 200
+    assert resp.mimetype == "application/x-ndjson"
+    mock_dns.assert_not_called()
+    records = [json.loads(line) for line in resp.get_data(as_text=True).splitlines()]
+    assert [r["meta"]["raw_input"] for r in records] == ["192.0.2.0", "192.0.2.1"]
+    assert [r["iplocate"]["country"]["country_code"] for r in records] == ["JP", "JP"]
+    assert all(r["dns"]["reverse_name"] is None for r in records)
+    assert {"meta", "dns", "geoip", "iplocate", "ipinfo"} <= records[0].keys()
+
+    # With dns.reverse_name in columns: reverse DNS runs, all fields are still returned.
+    with path.open("rb") as f:
+        resp = client_full.post(
+            "/api/v1/search?format=jsonl",
+            data={"data": f, "columns": "dns.reverse_name"},
+        )
+    assert resp.status_code == 200
+    assert resp.mimetype == "application/x-ndjson"
+    mock_dns.assert_called_once()
+    records = [json.loads(line) for line in resp.get_data(as_text=True).splitlines()]
+    assert [r["meta"]["raw_input"] for r in records] == ["192.0.2.0", "192.0.2.1"]
+    assert [r["iplocate"]["country"]["country_code"] for r in records] == ["JP", "JP"]
+    assert [r["dns"]["reverse_name"] for r in records] == ["example.invalid.", None]
 
 
 def test_apiv1_search_invalid_output_format(client):
