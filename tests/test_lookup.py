@@ -379,3 +379,51 @@ def test_run_with_full(output_format):
         "error",
     ]:
         assert word.lower() in result
+
+
+@pytest.mark.parametrize(
+    ("table_header", "headers"),
+    (
+        ("key", ["meta.raw_input", "geoip.city.country.iso_code", "geoip.country.country.iso_code"]),
+        # The first column has a label in the default config, and the others have none.
+        ("label", ["Input", "geoip.city.country.iso_code", "geoip.country.country.iso_code"]),
+        # The last two would both be "iso_code", so they keep their full names.
+        ("short", ["raw_input", "geoip.city.country.iso_code", "geoip.country.country.iso_code"]),
+    ),
+)
+def test_runner__table_headers(table_header, headers):
+    columns = ["meta.raw_input", "geoip.city.country.iso_code", "geoip.country.country.iso_code"]
+
+    assert Runner(Config())._table_headers(columns, table_header) == headers
+
+
+def test_runner__table_headers_duplicated_labels():
+    config = Config()
+    config["web"] = {"search": [{"name": "c", "items": [{"label": "X", "data": "a.b"}, {"label": "X", "data": "c.d"}]}]}
+
+    assert Runner(config)._table_headers(["a.b", "c.d"], "label") == ["a.b", "c.d"]
+
+
+def test_runner__table_headers_without_web_search():
+    config = Config()
+    config["web"] = {"title": "ipref"}
+
+    assert Runner(config)._table_headers(["meta.raw_input"], "label") == ["meta.raw_input"]
+
+
+def test_runner__table_headers_invalid():
+    with pytest.raises(ValueError):
+        Runner(Config())._table_headers(["meta.raw_input"], "not-supported")
+
+
+def test_runner_dump_as_table():
+    runner = Runner(Config())
+    fp = io.StringIO()
+    runner.dump(runner.lookup(["192.0.2.1"]), fp=fp, output_format="table", table_header="short")
+
+    assert fp.getvalue() == (
+        " raw_input | ip_address_types\n"
+        "-----------+------------------\n"
+        " 192.0.2.1 | private\n"
+        "(1 row)\n"
+    )  # fmt: skip

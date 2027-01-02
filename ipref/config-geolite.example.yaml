@@ -33,7 +33,7 @@ geoip:
 # Output [CLI]
 ############################################################################
 output:
-  # [csv/tsv] List of output columns.
+  # [csv/tsv/table] List of output columns.
   columns:
     # Meta
     - meta.raw_input
@@ -91,7 +91,8 @@ web:
   # Web title.
   title: ipref
 
-  # Search checkboxes.
+  # Search checkboxes. Their labels are also used as table headers by
+  # 'ipref -O table --table-header label'.
   # Only commonly used items are listed here. To add another one, pick a key from
   # 'output.columns' above and add an entry to the 'items' list of a category:
   #

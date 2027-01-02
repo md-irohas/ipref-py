@@ -3,7 +3,7 @@ import logging
 from logging import Formatter, StreamHandler
 
 from . import __version__
-from .lookup import INPUT_TYPES, OUTPUT_FORMATS, run
+from .lookup import INPUT_TYPES, OUTPUT_FORMATS, TABLE_HEADERS, run
 
 LOG_FORMAT = "[%(asctime)s]: %(levelname)s: %(name)s: %(message)s"
 
@@ -25,8 +25,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("-c", "--config", default=None, help="path to config file.")
     parser.add_argument("-I", "--input-type", default="ip", choices=INPUT_TYPES, help="input type.")
     parser.add_argument("-O", "--output-format", default="json", choices=OUTPUT_FORMATS, help="output format.")
-    parser.add_argument("--csv-columns", default=None, help="[csv|tsv] output columns separated by comma (,).")
-    parser.add_argument("--csv-exclude-header", action="store_true", help="[csv|tsv] exclude a csv header.")
+    parser.add_argument("--columns", "--csv-columns", dest="csv_columns", metavar="COLUMNS", default=None, help="[csv|tsv|table] output columns separated by comma (,).")  # noqa: E501
+    parser.add_argument("--exclude-header", "--csv-exclude-header", dest="csv_exclude_header", action="store_true", help="[csv|tsv|table] exclude a header (and the number of rows of a table).")  # noqa: E501
+    parser.add_argument("--table-header", default="key", choices=TABLE_HEADERS, help="[table] column headers: column names (key), labels in web.search (label), or the last part of column names (short).")  # noqa: E501
     parser.add_argument("--csv-escape-comma", action="store_true", help="[csv|tsv] replace commas (,) to <comma> (useful when using commands such as 'cut').")  # noqa: E501
     parser.add_argument("items", type=str, nargs="*", help="IP addresses or filenames. if input_type is file and the items are empty, stdin is used.")  # noqa: E501
     # fmt: on
@@ -53,6 +54,7 @@ def main() -> None:
         csv_columns=csv_columns,
         csv_include_header=not args.csv_exclude_header,
         csv_escape_comma=args.csv_escape_comma,
+        table_header=args.table_header,
     )
 
 
